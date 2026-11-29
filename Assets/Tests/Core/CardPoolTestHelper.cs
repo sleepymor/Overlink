@@ -1,21 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.Json;
 using Overlink.Core;
 
 namespace Overlink.Core.Tests
 {
     /// <summary>
-    /// Loads the MVP card pool from <see cref="CardPoolJsonPath"/> and registers it with
+    /// Loads the MVP card pool from card_pool.json and registers it with
     /// <see cref="MvpCardLibrary"/> so that <see cref="MvpCardLibraryTests"/> and
     /// <see cref="DeckValidatorTests"/> can run under <c>dotnet test</c> (where Unity's
     /// <see cref="CardLibraryBootstrap"/> does not run).
     /// </summary>
     public static class CardPoolTestHelper
     {
-        private const string RelativeJsonPath = "../../../../Tools/mneme-review/card_pool.json";
-
         public static void RegisterMvpCardPool()
         {
             if (MvpCardLibrary.IsRegistered) return;
@@ -23,13 +20,13 @@ namespace Overlink.Core.Tests
             var jsonPath = ResolveJsonPath();
             var json = File.ReadAllText(jsonPath);
 
-            using var doc = JsonDocument.Parse(json);
-            var root = doc.RootElement;
+            var root = JsonValue.Parse(json);
+            var cardsArray = root["cards"].AsArray;
 
             var cards = new List<CardDefinition>();
-            foreach (var cardEl in root.GetProperty("cards").EnumerateArray())
+            for (int i = 0; i < cardsArray.Count; i++)
             {
-                cards.Add(ParseCard(cardEl));
+                cards.Add(ParseCard(cardsArray[i]));
             }
 
             MvpCardLibrary.Register(cards);
@@ -45,47 +42,58 @@ namespace Overlink.Core.Tests
             var fromOutputDir = Path.Combine(AppContext.BaseDirectory, "../../../../../../Tools/mneme-review/card_pool.json");
             if (File.Exists(fromOutputDir)) return fromOutputDir;
 
-            throw new FileNotFoundException($"Cannot find card pool JSON. Tried {fromWorkDir} and {fromOutputDir}");
+            throw new FileNotFoundException("Cannot find card pool JSON at Tools/mneme-review/card_pool.json");
         }
 
-        private static CardDefinition ParseCard(JsonElement el)
+        private static CardDefinition ParseCard(JsonValue el)
         {
-            var effects = ParseEffects(el.GetProperty("effects"));
             return new CardDefinition
             {
-                Id = el.GetProperty("id").GetString()!,
-                Name = el.GetProperty("name").GetString()!,
-                Faction = ParseFaction(el.GetProperty("faction").GetString()!),
-                Rarity = ParseRarity(el.GetProperty("rarity").GetString()!),
-                Type = ParseCardType(el.GetProperty("type").GetString()!),
-                Cost = el.GetProperty("cost").GetInt32(),
-                Atk = el.GetProperty("atk").GetInt32(),
-                Hp = el.GetProperty("hp").GetInt32(),
-                Shield = el.GetProperty("shield").GetInt32(),
-                Keywords = ParseKeywords(el.GetProperty("keywords")),
-                AbilityText = el.GetProperty("abilityText").GetString() ?? string.Empty,
-                DesignNote = el.GetProperty("designNote").GetString() ?? string.Empty,
-                Effects = effects,
-                ArtPath = el.GetProperty("artPath").GetString() ?? string.Empty,
+                Id = el["id"].AsString,
+                Name = el["name"].AsString,
+                Faction = ParseFaction(el["faction"].AsString),
+                Rarity = ParseRarity(el["rarity"].AsString),
+                Type = ParseCardType(el["type"].AsString),
+                Cost = el["cost"].AsInt,
+                Atk = el["atk"].AsInt,
+                Hp = el["hp"].AsInt,
+                Shield = el["shield"].AsInt,
+                Keywords = ParseKeywords(el["keywords"]),
+                AbilityText = el["abilityText"].AsString ?? string.Empty,
+                DesignNote = el["designNote"].AsString ?? string.Empty,
+                Effects = ParseEffects(el["effects"]),
+                ArtPath = el["artPath"].AsString ?? string.Empty,
             };
         }
 
-        private static List<EffectDescriptor> ParseEffects(JsonElement effectsEl)
+        private static List<EffectDescriptor> ParseEffects(JsonValue effectsEl)
         {
             var effects = new List<EffectDescriptor>();
-            foreach (var ef in effectsEl.EnumerateArray())
+            for (int i = 0; i < effectsEl.AsArray.Count; i++)
             {
+                var ef = effectsEl.AsArray[i];
+                var referenceIdVal = ef["referenceId"];
                 effects.Add(new EffectDescriptor(
-                    ParseEffectType(ef.GetProperty("type").GetString()!),
-                    ParseTargetKind(ef.GetProperty("target").GetString()!),
-                    ef.GetProperty("amount").GetInt32(),
-                    ef.GetProperty("amount2").GetInt32(),
-                    ef.GetProperty("duration").GetInt32(),
-                    ef.GetProperty("referenceId").ValueKind == JsonValueKind.Null ? null : ef.GetProperty("referenceId").GetString(),
-                    ef.GetProperty("fast").GetBoolean()
+                    ParseEffectType(ef["type"].AsString),
+                    ParseTargetKind(ef["target"].AsString),
+                    ef["amount"].AsInt,
+                    ef["amount2"].AsInt,
+                    ef["duration"].AsInt,
+                    referenceIdVal.IsNull ? null : referenceIdVal.AsString,
+                    ef["fast"].AsBool
                 ));
             }
             return effects;
+        }
+
+        private static List<Keyword> ParseKeywords(JsonValue keywordsEl)
+        {
+            var keywords = new List<Keyword>();
+            for (int i = 0; i < keywordsEl.AsArray.Count; i++)
+            {
+                keywords.Add(ParseKeyword(keywordsEl.AsArray[i].AsString));
+            }
+            return keywords;
         }
 
         private static EffectType ParseEffectType(string token) => token switch
@@ -152,16 +160,6 @@ namespace Overlink.Core.Tests
             _ => throw new ArgumentOutOfRangeException(nameof(token), token, "Unknown card type")
         };
 
-        private static IReadOnlyList<Keyword> ParseKeywords(JsonElement keywordsEl)
-        {
-            var keywords = new List<Keyword>();
-            foreach (var kw in keywordsEl.EnumerateArray())
-            {
-                keywords.Add(ParseKeyword(kw.GetString()!));
-            }
-            return keywords;
-        }
-
         private static Keyword ParseKeyword(string token) => token switch
         {
             "Piercing" => Keyword.Piercing,
@@ -182,5 +180,145 @@ namespace Overlink.Core.Tests
             "Counter" => Keyword.Counter,
             _ => throw new ArgumentOutOfRangeException(nameof(token), token, "Unknown keyword")
         };
+
+        // ------------------------------------------------------------------
+        // Minimal JSON parser (subset sufficient for card_pool.json)
+        // ------------------------------------------------------------------
+
+        private sealed class JsonValue
+        {
+            public enum ValueType { Null, String, Number, Bool, Array, Object }
+
+            public ValueType Type { get; }
+            public string? AsString { get; }
+            public int AsInt { get; }
+            public bool AsBool { get; }
+            public List<JsonValue> AsArray { get; }
+            public Dictionary<string, JsonValue> AsObject { get; }
+            public bool IsNull => Type == ValueType.Null;
+
+            public JsonValue this[string key] => AsObject[key];
+
+            private JsonValue(ValueType type, string? s = null, int n = 0, bool b = false,
+                List<JsonValue>? a = null, Dictionary<string, JsonValue>? o = null)
+            {
+                Type = type;
+                AsString = s;
+                AsInt = n;
+                AsBool = b;
+                AsArray = a ?? new List<JsonValue>();
+                AsObject = o ?? new Dictionary<string, JsonValue>();
+            }
+
+            public static JsonValue Null() => new(ValueType.Null);
+            public static JsonValue Str(string s) => new(ValueType.String, s: s);
+            public static JsonValue Num(int n) => new(ValueType.Number, n: n);
+            public static JsonValue Bool(bool b) => new(ValueType.Bool, b: b);
+            public static JsonValue Arr(List<JsonValue> a) => new(ValueType.Array, a: a);
+            public static JsonValue Obj(Dictionary<string, JsonValue> o) => new(ValueType.Object, o: o);
+
+            public static JsonValue Parse(string json)
+            {
+                var p = new Parser(json);
+                return p.ParseValue();
+            }
+
+            private sealed class Parser
+            {
+                private readonly string _json;
+                private int _pos;
+
+                public Parser(string json) { _json = json; }
+
+                public JsonValue ParseValue()
+                {
+                    SkipWhitespace();
+                    var c = _json[_pos];
+                    if (c == '{') return ParseObject();
+                    if (c == '[') return ParseArray();
+                    if (c == '"') return ParseString();
+                    if (c == 't' || c == 'f') return ParseBool();
+                    if (c == 'n') return ParseNull();
+                    return ParseNumber();
+                }
+
+                private JsonValue ParseObject()
+                {
+                    var dict = new Dictionary<string, JsonValue>();
+                    _pos++; // skip '{'
+                    SkipWhitespace();
+                    if (_json[_pos] == '}') { _pos++; return JsonValue.Obj(dict); }
+                    while (true)
+                    {
+                        SkipWhitespace();
+                        var key = ParseString().AsString!;
+                        SkipWhitespace();
+                        _pos++; // skip ':'
+                        var value = ParseValue();
+                        dict[key] = value;
+                        SkipWhitespace();
+                        if (_json[_pos] == ',') { _pos++; continue; }
+                        _pos++; // skip '}'
+                        return JsonValue.Obj(dict);
+                    }
+                }
+
+                private JsonValue ParseArray()
+                {
+                    var list = new List<JsonValue>();
+                    _pos++; // skip '['
+                    SkipWhitespace();
+                    if (_json[_pos] == ']') { _pos++; return JsonValue.Arr(list); }
+                    while (true)
+                    {
+                        list.Add(ParseValue());
+                        SkipWhitespace();
+                        if (_json[_pos] == ',') { _pos++; continue; }
+                        _pos++; // skip ']'
+                        return JsonValue.Arr(list);
+                    }
+                }
+
+                private JsonValue ParseString()
+                {
+                    _pos++; // skip opening quote
+                    var start = _pos;
+                    while (_pos < _json.Length && _json[_pos] != '"')
+                    {
+                        if (_json[_pos] == '\\') _pos++; // skip escaped char
+                        _pos++;
+                    }
+                    var s = _json.Substring(start, _pos - start);
+                    _pos++; // skip closing quote
+                    return JsonValue.Str(s);
+                }
+
+                private JsonValue ParseBool()
+                {
+                    if (_json.Substring(_pos, 4) == "true") { _pos += 4; return JsonValue.Bool(true); }
+                    _pos += 5; // "false"
+                    return JsonValue.Bool(false);
+                }
+
+                private JsonValue ParseNull()
+                {
+                    _pos += 4; // "null"
+                    return JsonValue.Null();
+                }
+
+                private JsonValue ParseNumber()
+                {
+                    var start = _pos;
+                    if (_json[_pos] == '-') _pos++;
+                    while (_pos < _json.Length && char.IsDigit(_json[_pos])) _pos++;
+                    return JsonValue.Num(int.Parse(_json.Substring(start, _pos - start)));
+                }
+
+                private void SkipWhitespace()
+                {
+                    while (_pos < _json.Length && char.IsWhiteSpace(_json[_pos])) _pos++;
+                }
+            }
+        }
     }
 }
