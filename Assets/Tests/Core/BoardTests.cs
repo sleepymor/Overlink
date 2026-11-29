@@ -147,7 +147,7 @@ namespace Overlink.Core.Tests
             Assert.AreSame(board.CoreBench[1], board.FindSlot(coreBench));
             Assert.AreSame(board.NodeActive[3][0], board.FindSlot(nodeActive));
             Assert.AreSame(board.NodeBench[1][0], board.FindSlot(nodeBench));
-            Assert.AreSame(protocol, board.FindSlot(protocol));
+            Assert.AreSame(protocol, board.FindSlot(protocol).Card);
             Assert.IsNull(board.FindSlot(null));
             Assert.IsNull(board.FindSlot(new CardInstance(CreateTestCardDefinition("x", "Nowhere", CardType.Unit), PlayerIndex.Player)));
         }
@@ -278,30 +278,36 @@ namespace Overlink.Core.Tests
 
             // First Unit goes to Core Active
             Assert.IsTrue(board.TryFindFreeSlot(CardType.Unit, out var s1));
+            board.CoreActive[0].Card = new CardInstance(CreateTestCardDefinition("u1", "One", CardType.Unit), PlayerIndex.Player);
             Assert.AreEqual(SlotType.CoreActive, s1.Type);
             Assert.AreEqual(0, s1.Index);
             Assert.AreEqual(-1, s1.NodeIndex);
 
             // Second Unit goes to Node 0 Active
             Assert.IsTrue(board.TryFindFreeSlot(CardType.Unit, out var s2));
+            board.NodeActive[0][0].Card = new CardInstance(CreateTestCardDefinition("u2", "Two", CardType.Unit), PlayerIndex.Player);
             Assert.AreEqual(SlotType.NodeActive, s2.Type);
             Assert.AreEqual(0, s2.NodeIndex);
 
             // Third Unit goes to Node 1 Active, etc.
             Assert.IsTrue(board.TryFindFreeSlot(CardType.Unit, out var s3));
+            board.NodeActive[1][0].Card = new CardInstance(CreateTestCardDefinition("u3", "Three", CardType.Unit), PlayerIndex.Player);
             Assert.AreEqual(SlotType.NodeActive, s3.Type);
             Assert.AreEqual(1, s3.NodeIndex);
 
             Assert.IsTrue(board.TryFindFreeSlot(CardType.Unit, out var s4));
+            board.NodeActive[2][0].Card = new CardInstance(CreateTestCardDefinition("u4", "Four", CardType.Unit), PlayerIndex.Player);
             Assert.AreEqual(SlotType.NodeActive, s4.Type);
             Assert.AreEqual(2, s4.NodeIndex);
 
             Assert.IsTrue(board.TryFindFreeSlot(CardType.Unit, out var s5));
+            board.NodeActive[3][0].Card = new CardInstance(CreateTestCardDefinition("u5", "Five", CardType.Unit), PlayerIndex.Player);
             Assert.AreEqual(SlotType.NodeActive, s5.Type);
             Assert.AreEqual(3, s5.NodeIndex);
 
             // Then Core Bench
             Assert.IsTrue(board.TryFindFreeSlot(CardType.Unit, out var s6));
+            board.CoreBench[0].Card = new CardInstance(CreateTestCardDefinition("u6", "Six", CardType.Unit), PlayerIndex.Player);
             Assert.AreEqual(SlotType.CoreBench, s6.Type);
         }
 
@@ -312,20 +318,24 @@ namespace Overlink.Core.Tests
 
             // Fill all Core Active slots first (only 1 exists)
             Assert.IsTrue(board.TryFindFreeSlot(CardType.Unit, out var core));
+            board.CoreActive[0].Card = new CardInstance(CreateTestCardDefinition("u1", "One", CardType.Unit), PlayerIndex.Player);
             Assert.AreEqual(SlotType.CoreActive, core.Type);
 
             // A Relay cannot use Core Active
             Assert.IsTrue(board.TryFindFreeSlot(CardType.Relay, out var relay));
+            board.NodeActive[0][0].Card = new CardInstance(CreateTestCardDefinition("r1", "Relay1", CardType.Relay), PlayerIndex.Player);
             Assert.AreEqual(SlotType.NodeActive, relay.Type);
 
             // Fill all Node Active slots
             for (int node = 1; node < Board.NodeCount; node++)
             {
                 Assert.IsTrue(board.TryFindFreeSlot(CardType.Relay, out _));
+                board.NodeActive[node][0].Card = new CardInstance(CreateTestCardDefinition($"r{node}", $"Relay{node}", CardType.Relay), PlayerIndex.Player);
             }
 
             // Then Node Bench
             Assert.IsTrue(board.TryFindFreeSlot(CardType.Relay, out var bench));
+            board.NodeBench[0][0].Card = new CardInstance(CreateTestCardDefinition("rb", "RelayBench", CardType.Relay), PlayerIndex.Player);
             Assert.AreEqual(SlotType.NodeBench, bench.Type);
         }
 

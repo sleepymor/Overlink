@@ -197,6 +197,11 @@ namespace Overlink.Core
                 }
             }
 
+            if (Protocol == card)
+            {
+                return new BoardSlot(SlotType.Protocol, 0, -1) { Card = Protocol };
+            }
+
             return null;
         }
 

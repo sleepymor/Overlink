@@ -470,6 +470,7 @@ namespace Overlink.Core.Tests
 
             var card = new CardInstance(def, PlayerIndex.Player) { State = UnitState.Ready };
             state.Players[0].Board.CoreActive[0].Card = card;
+            state.Players[0].Deck.Add(new CardInstance(CreateTestCardDefinition("d1", "Deck Card", CardType.Unit), PlayerIndex.Player));
             state.CurrentPhase = TurnPhase.Combat;
 
             var engine = new MatchEngine(state);

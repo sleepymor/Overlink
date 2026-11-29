@@ -149,10 +149,7 @@ namespace Overlink.Core
                 ActivePlayer = MapSeat(view.ActivePlayer, view.Viewer),
                 CurrentPhase = view.Phase,
                 TurnNumber = view.TurnNumber,
-                Result = view.Viewer == PlayerIndex.Opponent
-                    ? view.Result == MatchResult.PlayerWin ? MatchResult.OpponentWin
-                    : view.Result == MatchResult.OpponentWin ? MatchResult.PlayerWin : view.Result
-                    : view.Result,
+                Result = view.Result,
                 ResultReason = view.Viewer == PlayerIndex.Opponent && view.ResultReason == "YOU CONCEDED"
                     ? "OPPONENT CONCEDED"
                     : view.Viewer == PlayerIndex.Opponent && view.ResultReason == "OPPONENT CONCEDED"

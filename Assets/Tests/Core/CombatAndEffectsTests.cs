@@ -53,7 +53,7 @@ namespace Overlink.Core.Tests
             Assert.AreEqual(enemyCoreBefore - 1, state.Players[1].CoreDurability,
                 "A declared block keeps the direct attack off the Core; only the transfer applies.");
             Assert.AreEqual(2, blocker.CurrentHp, "Blocker should take the attacker's 3 damage.");
-            Assert.AreEqual(3, attacker.CurrentHp, "Attacker should take the blocker's 2 damage.");
+            Assert.AreEqual(5, attacker.CurrentHp, "Attacker is unharmed: no Counter keyword, so no return blow.");
         }
 
         [Test]
@@ -225,7 +225,7 @@ namespace Overlink.Core.Tests
             state.Players[1].Board.NodeBench[1][0].Card = benched;
 
             var attacker = new CardInstance(UnitDef("attacker", 4, 2), PlayerIndex.Player) { State = UnitState.Ready };
-            state.Players[0].Board.CoreActive[0].Card = attacker;
+            state.Players[0].Board.NodeActive[1][0].Card = attacker;
 
             state.CurrentPhase = TurnPhase.Combat;
             var engine = new MatchEngine(state);
@@ -248,7 +248,7 @@ namespace Overlink.Core.Tests
             Assert.AreEqual(1, state.CountControlledNodes(PlayerIndex.Opponent));
 
             var attacker = new CardInstance(UnitDef("attacker", 4, 2), PlayerIndex.Player) { State = UnitState.Ready };
-            state.Players[0].Board.CoreActive[0].Card = attacker;
+            state.Players[0].Board.NodeActive[0][0].Card = attacker;
 
             state.CurrentPhase = TurnPhase.Combat;
             var engine = new MatchEngine(state);

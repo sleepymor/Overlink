@@ -894,7 +894,7 @@ namespace Overlink.Core.Tests
             state.CurrentPhase = TurnPhase.Combat;
 
             CardInstance nodeHolder = Ready(state, PlayerIndex.Player, 2, 2, SlotType.NodeActive, node: 0);
-            CardInstance coreBench = Ready(state, PlayerIndex.Player, 2, 2, SlotType.CoreBench);
+            CardInstance coreBench = Ready(state, PlayerIndex.Player, 2, 2, SlotType.NodeBench, node: 0);
             Board board = state.GetPlayer(PlayerIndex.Player).Board;
             Assert.IsTrue(state.ControlsNode(PlayerIndex.Player, 0),
                 "Node 1 starts ours - held, and the opponent fields nothing on it");
@@ -907,7 +907,7 @@ namespace Overlink.Core.Tests
             Assert.IsTrue(state.ControlsNode(PlayerIndex.Player, 0),
                 "and still ours, so a retreat never pays the opponent a Node for free");
             Assert.AreEqual(coreBench, board.NodeActive[0][0].Card, "and it is the bench unit holding it now");
-            Assert.AreEqual(nodeHolder, board.CoreBench[0].Card, "while the Node's former holder rests on the Core Bench");
+            Assert.AreEqual(nodeHolder, board.NodeBench[0][0].Card, "while the Node's former holder rests on the Node Bench");
             Assert.AreEqual(UnitState.Exhausted, nodeHolder.State, "both units gave up the action, as a retreat requires");
             Assert.AreEqual(UnitState.Exhausted, coreBench.State);
             Assert.IsTrue(board.CoreActive[0].IsFree(), "the Core Active was not quietly filled by the exchange");
@@ -1119,8 +1119,8 @@ namespace Overlink.Core.Tests
             Ready(state, PlayerIndex.Opponent, 2, 2, SlotType.CoreBench);
 
             List<CardInstance> choices = CombatLegality.RetreatChoices(state, PlayerIndex.Player, active);
-            CollectionAssert.AreEquivalent(new[] { coreBench, nodeBench }, choices,
-                "both battlefields' benches are in play, the delayed one is not, and the opponent's never is");
+            CollectionAssert.AreEqual(new[] { coreBench }, choices,
+                "the Core bench is in play, the Node bench is on another battlefield, and the opponent's never is");
 
             state.GetPlayer(PlayerIndex.Player).CurrentNP = 0;
             Assert.AreEqual(0, CombatLegality.RetreatChoices(state, PlayerIndex.Player, active).Count,
@@ -1166,8 +1166,8 @@ namespace Overlink.Core.Tests
                 new RetreatCase { Name = "the Active already swung", ActiveState = UnitState.Exhausted, Expected = false },
                 new RetreatCase { Name = "the Active is destroyed", ActiveState = UnitState.Destroyed, Expected = false },
                 new RetreatCase { Name = "the incoming unit is fresh", BenchDelayed = true, Expected = false },
-                new RetreatCase { Name = "Node Active to its own Node's bench", BenchSlot = SlotType.NodeBench, BenchNode = 1 },
-                new RetreatCase { Name = "Node Active to the Core bench", BenchSlot = SlotType.CoreBench, ActiveSlot = SlotType.NodeActive, ActiveNode = 2 },
+                new RetreatCase { Name = "Node Active to its own Node's bench", BenchSlot = SlotType.NodeBench, BenchNode = 1, Expected = false },
+                new RetreatCase { Name = "Node Active to the Core bench", BenchSlot = SlotType.CoreBench, ActiveSlot = SlotType.NodeActive, ActiveNode = 2, Expected = false },
                 new RetreatCase { Name = "two Actives is a move, not a retreat", BenchSlot = SlotType.NodeActive, BenchNode = 0, Expected = false },
                 new RetreatCase { Name = "two benches is not a retreat either", ActiveSlot = SlotType.CoreBench, BenchIndex = 1, Expected = false },
             };

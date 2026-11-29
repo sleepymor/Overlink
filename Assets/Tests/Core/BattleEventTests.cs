@@ -42,10 +42,9 @@ namespace Overlink.Core.Tests
                 "The collection site does not know who won the fight, so it blames nobody.");
             Assert.AreEqual(-1, dead.Player, "A death happens to a card, not to a player.");
 
-            // Both blows land: a defender killed in the exchange still strikes back, and the engine narrates
-            // that. The killer is recoverable from the record that killed it, which is the one above the death.
-            Assert.AreEqual(2, CountOf(events, BattleEventKind.Damaged),
-                "The exchange is simultaneous, so the dead card's answer is still a fact the board can show.");
+            // Only the attacker strikes (no Counter keyword): one Damaged event.
+            Assert.AreEqual(1, CountOf(events, BattleEventKind.Damaged),
+                "One-sided combat: the dead card does not strike back without Counter.");
             BattleEvent killing = First(events, BattleEventKind.Damaged);
             Assert.AreEqual(scout.InstanceId, killing.SubjectId);
             Assert.AreEqual(runner.InstanceId, killing.SourceId,
@@ -206,7 +205,7 @@ namespace Overlink.Core.Tests
         public void NodeBenchPromotion_IsAnnouncedForTheCardThatMoved()
         {
             var state = new MatchState();
-            CardInstance striker = OnCore(state, PlayerIndex.Player, "Breaker", 4, 5);
+            CardInstance striker = OnNode(state, PlayerIndex.Player, 0, "Breaker", 4, 5);
             CardInstance holder = OnNode(state, PlayerIndex.Opponent, 0, "Holder", 0, 1);
             var benched = new CardInstance(Unit("Filler", 1, 3), PlayerIndex.Opponent)
             {
@@ -369,7 +368,7 @@ namespace Overlink.Core.Tests
         public void LeakThroughAShieldlessCoreActive_IsRecordedAgainstItsOwner()
         {
             var state = new MatchState();
-            CardInstance sapper = OnNode(state, PlayerIndex.Player, 0, "Sapper", 12, 2);
+            CardInstance sapper = OnCore(state, PlayerIndex.Player, "Sapper", 12, 2);
             CardInstance bulwark = OnCore(state, PlayerIndex.Opponent, "Bulwark", 0, 40);
             int before = state.GetPlayer(PlayerIndex.Opponent).CoreDurability;
 
@@ -393,7 +392,7 @@ namespace Overlink.Core.Tests
         public void LeakIsSilentWhileShieldStands()
         {
             var state = new MatchState();
-            CardInstance sapper = OnNode(state, PlayerIndex.Player, 0, "Sapper", 12, 2);
+            CardInstance sapper = OnCore(state, PlayerIndex.Player, "Sapper", 12, 2);
             CardInstance bulwark = OnCore(state, PlayerIndex.Opponent, "Bulwark", 0, 40);
             bulwark.AddShield(20);
             int before = state.GetPlayer(PlayerIndex.Opponent).CoreDurability;
@@ -437,7 +436,7 @@ namespace Overlink.Core.Tests
             List<BattleEvent> events = Drain(state);
             string[] sentences = TailOf(state.EventLog, logBefore);
 
-            Assert.AreEqual(4, events.Count, "Declared, two blows, one death.");
+            Assert.AreEqual(3, events.Count, "Declared, one blow, one death.");
             Assert.AreEqual(events.Count, sentences.Length,
                 "Every record rides in beside the sentence that describes it. One more of either is a board and a " +
                 "log telling different stories.");
@@ -451,11 +450,8 @@ namespace Overlink.Core.Tests
             Assert.AreEqual(BattleEventKind.Damaged, events[1].Kind);
             Assert.AreEqual("Runner deals 3 damage to Scout", sentences[1]);
 
-            Assert.AreEqual(BattleEventKind.Damaged, events[2].Kind);
-            Assert.AreEqual("Scout deals 2 damage to Runner", sentences[2]);
-
-            Assert.AreEqual(BattleEventKind.Destroyed, events[3].Kind);
-            Assert.AreEqual("Scout is destroyed", sentences[3]);
+            Assert.AreEqual(BattleEventKind.Destroyed, events[2].Kind);
+            Assert.AreEqual("Scout is destroyed", sentences[2]);
         }
 
         /// <summary>
@@ -474,7 +470,7 @@ namespace Overlink.Core.Tests
             Assert.AreEqual(CommandResult.Success, Attack(state, PlayerIndex.Player, runner, scout));
 
             List<BattleEvent> events = Drain(state);
-            Assert.AreEqual(4, events.Count);
+            Assert.AreEqual(3, events.Count);
             foreach (BattleEvent e in events)
             {
                 Assert.AreEqual(-1, e.Player,
@@ -495,7 +491,7 @@ namespace Overlink.Core.Tests
             Assert.AreEqual(CommandResult.Success, Attack(state, PlayerIndex.Player, runner, scout));
 
             List<BattleEvent> first = Drain(state);
-            Assert.AreEqual(4, first.Count);
+            Assert.AreEqual(3, first.Count);
             Assert.AreEqual(0, state.PendingEvents.Count, "Draining must empty the queue.");
 
             List<BattleEvent> second = Drain(state);
@@ -533,7 +529,7 @@ namespace Overlink.Core.Tests
 
             IReadOnlyList<BattleEvent> held = state.DrainEvents();
             int heldCount = held.Count;
-            Assert.AreEqual(3, heldCount, "Declared and two blows; nobody died.");
+            Assert.AreEqual(2, heldCount, "Declared and one blow; nobody died.");
 
             // A second swing, while the first batch is still in somebody's hands.
             runner.SetReady();

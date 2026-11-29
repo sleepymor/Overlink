@@ -77,7 +77,7 @@ namespace Overlink.Core.Tests
             var player = new PlayerState(PlayerIndex.Player);
             player.CurrentNP = 9;
 
-            player.GainNP(5, PlayerState.NpCap(0));
+            player.GainNP(25, PlayerState.NpCap(0));
 
             Assert.AreEqual(PlayerState.MaxNP, player.CurrentNP);
         }
@@ -290,7 +290,7 @@ namespace Overlink.Core.Tests
 
             var attacker = new CardInstance(CreateTestCardDefinition("attacker", "Attacker", CardType.Unit),
                 PlayerIndex.Player) { State = UnitState.Ready };
-            state.GetPlayer(PlayerIndex.Player).Board.CoreActive[0].Card = attacker;
+            state.GetPlayer(PlayerIndex.Player).Board.NodeActive[0][0].Card = attacker;
 
             state.CurrentPhase = TurnPhase.Combat;
             var engine = new MatchEngine(state);
