@@ -48,3 +48,4 @@ jobs:
         with:
           testMode: playmode
           unityVersion: 2022.3.62f3
+          customImage: unityci/editor:ubuntu-2022.3.62f3-linux-il2cpp-3
