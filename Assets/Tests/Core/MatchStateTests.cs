@@ -428,6 +428,82 @@ namespace Overlink.Core.Tests
             Assert.AreEqual(UnitState.Ready, card.State);
         }
 
+        [Test]
+        public void PlayerState_DrawCard_ReturnsNullWhenDeckAndDiscardEmpty()
+        {
+            var player = new PlayerState(PlayerIndex.Player);
+
+            CardInstance drawn = player.DrawCard();
+
+            Assert.IsNull(drawn);
+            Assert.AreEqual(0, player.Deck.Count);
+            Assert.AreEqual(0, player.Hand.Count);
+        }
+
+        [Test]
+        public void PlayerState_TakeDamage_ClampsCoreDurabilityAtZero()
+        {
+            var player = new PlayerState(PlayerIndex.Player);
+
+            player.TakeDamage(PlayerState.StartingCoreDurability);
+            player.TakeDamage(100);
+
+            Assert.AreEqual(0, player.CoreDurability);
+            Assert.IsTrue(player.IsDefeated());
+        }
+
+        [Test]
+        public void MatchState_AdvancePhase_CyclesThroughFullTurn()
+        {
+            var state = new MatchState();
+
+            // Upkeep -> Draw -> Main -> Combat -> End -> Cleanup -> next player Upkeep
+            var phases = new[]
+            {
+                TurnPhase.Draw, TurnPhase.Main, TurnPhase.Combat, TurnPhase.End,
+                TurnPhase.Cleanup, TurnPhase.Upkeep, TurnPhase.Draw
+            };
+
+            foreach (var expected in phases)
+            {
+                state.AdvancePhase();
+                Assert.AreEqual(expected, state.CurrentPhase,
+                    $"phase should advance to {expected}");
+            }
+
+            // After one full cycle, ActivePlayer switches at Cleanup→Upkeep, so Turn 1 now belongs to Opponent;
+            // TurnNumber only increments when Player's own turn comes around again.
+            Assert.AreEqual(PlayerIndex.Opponent, state.ActivePlayer);
+            Assert.AreEqual(1, state.TurnNumber);
+        }
+
+        [Test]
+        public void MatchState_AdvancePhase_FirstTurnSkipsDraw()
+        {
+            var state = new MatchState();
+            state.InitializeMatch(CreateTestDeck(30), CreateTestDeck(30));
+            state.CurrentPhase = TurnPhase.Upkeep;
+
+            // Turn 1 Upkeep passes to Draw without actually drawing (the opening hand covers it).
+            state.AdvancePhase();
+            Assert.AreEqual(TurnPhase.Draw, state.CurrentPhase);
+            Assert.AreEqual(5, state.Players[0].Hand.Count);
+        }
+
+        [Test]
+        public void MatchState_AdvancePhase_StopsWhenMatchIsOver()
+        {
+            var state = new MatchState();
+            state.Players[1].TakeDamage(PlayerState.StartingCoreDurability);
+            state.CheckVictoryConditions();
+            Assert.IsTrue(state.IsMatchOver());
+
+            // Advancing past game-over must leave everything untouched.
+            state.AdvancePhase();
+            Assert.AreEqual(TurnPhase.Upkeep, state.CurrentPhase);
+            Assert.AreEqual(MatchResult.PlayerWin, state.Result);
+        }
+
         private CardDefinition CreateTestCardDefinition(string id, string name, CardType type = CardType.Unit)
         {
             var def = new CardDefinition

@@ -392,6 +392,152 @@ namespace Overlink.Core.Tests
             Assert.AreEqual("YOU CONCEDED", state.ResultReason);
         }
 
+        [Test]
+        public void MatchEngine_ExecuteDeclareBlock_RecordsPendingBlock()
+        {
+            var state = new MatchState();
+            var blockerDef = CreateTestCardDefinition("b", "Blocker", CardType.Unit);
+            blockerDef.Hp = 3;
+            var attackerDef = CreateTestCardDefinition("a", "Attacker", CardType.Unit);
+            attackerDef.Hp = 3;
+
+            var blocker = new CardInstance(blockerDef, PlayerIndex.Opponent) { State = UnitState.Ready };
+            var attacker = new CardInstance(attackerDef, PlayerIndex.Player) { State = UnitState.Ready };
+
+            state.Players[1].Board.CoreActive[0].Card = blocker;
+            state.Players[0].Board.CoreActive[0].Card = attacker;
+            state.CurrentPhase = TurnPhase.Combat;
+
+            var engine = new MatchEngine(state);
+            var result = engine.ExecuteCommand(new DeclareBlockCommand(PlayerIndex.Opponent, blocker.InstanceId, attacker.InstanceId));
+
+            Assert.AreEqual(CommandResult.Success, result);
+            Assert.AreEqual(blocker.InstanceId, engine.GetPendingBlocker(attacker.InstanceId));
+            Assert.IsTrue(engine.IsBlocking(blocker.InstanceId));
+        }
+
+        [Test]
+        public void MatchEngine_ExecuteDeclareBlock_RejectsActivePlayer()
+        {
+            var state = new MatchState();
+            var blocker = new CardInstance(CreateTestCardDefinition("b", "Blocker", CardType.Unit), PlayerIndex.Player) { State = UnitState.Ready };
+            var attacker = new CardInstance(CreateTestCardDefinition("a", "Attacker", CardType.Unit), PlayerIndex.Opponent) { State = UnitState.Ready };
+
+            state.Players[0].Board.CoreActive[0].Card = blocker;
+            state.Players[1].Board.CoreActive[0].Card = attacker;
+            state.CurrentPhase = TurnPhase.Combat;
+
+            var engine = new MatchEngine(state);
+            var result = engine.ExecuteCommand(new DeclareBlockCommand(PlayerIndex.Player, blocker.InstanceId, attacker.InstanceId));
+
+            Assert.AreEqual(CommandResult.InvalidCommand, result);
+        }
+
+        [Test]
+        public void MatchEngine_ExecuteDeclareBlock_RejectsCrossBattlefield()
+        {
+            var state = new MatchState();
+            var blockerDef = CreateTestCardDefinition("b", "Blocker", CardType.Unit);
+            blockerDef.Hp = 3;
+            var attackerDef = CreateTestCardDefinition("a", "Attacker", CardType.Unit);
+            attackerDef.Hp = 3;
+
+            // Blocker on a Node Active, attacker on Core Active: different battlefields.
+            var blocker = new CardInstance(blockerDef, PlayerIndex.Opponent) { State = UnitState.Ready };
+            var attacker = new CardInstance(attackerDef, PlayerIndex.Player) { State = UnitState.Ready };
+
+            state.Players[1].Board.NodeActive[0][0].Card = blocker;
+            state.Players[0].Board.CoreActive[0].Card = attacker;
+            state.CurrentPhase = TurnPhase.Combat;
+
+            var engine = new MatchEngine(state);
+            var result = engine.ExecuteCommand(new DeclareBlockCommand(PlayerIndex.Opponent, blocker.InstanceId, attacker.InstanceId));
+
+            Assert.AreEqual(CommandResult.InvalidCommand, result);
+        }
+
+        [Test]
+        public void MatchEngine_ExecuteActivateAbility_RunsSkill()
+        {
+            var state = new MatchState();
+            var def = CreateTestCardDefinition("a", "Activator", CardType.Unit);
+            def.Keywords = new[] { Keyword.Activate };
+            def.Effects = new List<EffectDescriptor>
+            {
+                new EffectDescriptor(EffectType.Draw, TargetKind.Commander, 1)
+            };
+
+            var card = new CardInstance(def, PlayerIndex.Player) { State = UnitState.Ready };
+            state.Players[0].Board.CoreActive[0].Card = card;
+            state.CurrentPhase = TurnPhase.Combat;
+
+            var engine = new MatchEngine(state);
+            var result = engine.ExecuteCommand(new ActivateAbilityCommand(PlayerIndex.Player, card.InstanceId));
+
+            Assert.AreEqual(CommandResult.Success, result);
+            Assert.AreEqual(UnitState.Exhausted, card.State);
+            Assert.AreEqual(1, state.Players[0].Hand.Count);
+        }
+
+        [Test]
+        public void MatchEngine_ExecuteActivateAbility_RejectsWithoutActivateKeyword()
+        {
+            var state = new MatchState();
+            var card = new CardInstance(CreateTestCardDefinition("a", "Plain", CardType.Unit), PlayerIndex.Player) { State = UnitState.Ready };
+            state.Players[0].Board.CoreActive[0].Card = card;
+            state.CurrentPhase = TurnPhase.Combat;
+
+            var engine = new MatchEngine(state);
+            var result = engine.ExecuteCommand(new ActivateAbilityCommand(PlayerIndex.Player, card.InstanceId));
+
+            Assert.AreEqual(CommandResult.InvalidCommand, result);
+        }
+
+        [Test]
+        public void MatchEngine_ExecuteRetreat_SwapsActiveAndBench()
+        {
+            var state = new MatchState();
+            var outgoingDef = CreateTestCardDefinition("o", "Outgoing", CardType.Unit);
+            outgoingDef.Hp = 3;
+            var incomingDef = CreateTestCardDefinition("i", "Incoming", CardType.Unit);
+            incomingDef.Hp = 3;
+
+            var outgoing = new CardInstance(outgoingDef, PlayerIndex.Player) { State = UnitState.Ready };
+            var incoming = new CardInstance(incomingDef, PlayerIndex.Player) { State = UnitState.Ready };
+
+            state.Players[0].Board.CoreActive[0].Card = outgoing;
+            state.Players[0].Board.CoreBench[0].Card = incoming;
+            state.CurrentPhase = TurnPhase.Combat;
+
+            var engine = new MatchEngine(state);
+            var result = engine.ExecuteCommand(new RetreatCommand(PlayerIndex.Player, outgoing.InstanceId, incoming.InstanceId));
+
+            Assert.AreEqual(CommandResult.Success, result);
+            Assert.AreSame(incoming, state.Players[0].Board.CoreActive[0].Card);
+            Assert.AreSame(outgoing, state.Players[0].Board.CoreBench[0].Card);
+            Assert.AreEqual(UnitState.Exhausted, outgoing.State);
+            Assert.AreEqual(UnitState.Exhausted, incoming.State);
+        }
+
+        [Test]
+        public void MatchEngine_ExecuteRetreat_RejectsSummoningDelayIncoming()
+        {
+            var state = new MatchState();
+            var outgoing = new CardInstance(CreateTestCardDefinition("o", "Outgoing", CardType.Unit), PlayerIndex.Player) { State = UnitState.Ready };
+            var incomingDef = CreateTestCardDefinition("i", "Incoming", CardType.Unit);
+            incomingDef.Keywords = new[] { Keyword.SummoningDelay };
+            var incoming = new CardInstance(incomingDef, PlayerIndex.Player) { State = UnitState.Ready };
+
+            state.Players[0].Board.CoreActive[0].Card = outgoing;
+            state.Players[0].Board.CoreBench[0].Card = incoming;
+            state.CurrentPhase = TurnPhase.Combat;
+
+            var engine = new MatchEngine(state);
+            var result = engine.ExecuteCommand(new RetreatCommand(PlayerIndex.Player, outgoing.InstanceId, incoming.InstanceId));
+
+            Assert.AreEqual(CommandResult.UnitCannotAct, result);
+        }
+
         private CardDefinition CreateTestCardDefinition(string id, string name, CardType type = CardType.Unit)
         {
             var def = new CardDefinition

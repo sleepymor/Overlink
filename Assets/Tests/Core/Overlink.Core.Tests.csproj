@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Overlink.Core.Tests</RootNamespace>
+    <AssemblyName>Overlink.Core.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="nunit" Version="4.2.2" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The Core library is pure C# (noEngineReferences = true), so compile its
+         sources directly into the test assembly rather than referencing a Unity-built dll. -->
+    <Compile Include="../Scripts/Core/*.cs" />
+  </ItemGroup>
+
+</Project>
