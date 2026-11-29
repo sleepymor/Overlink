@@ -9,6 +9,9 @@ namespace Overlink.Core.Tests
     [TestFixture]
     public class MvpCardLibraryTests
     {
+        [OneTimeSetUp]
+        public static void OneTimeSetUp() => CardPoolTestHelper.RegisterMvpCardPool();
+
         [Test]
         public void All_Returns150Cards()
         {

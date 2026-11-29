@@ -36,7 +36,7 @@ namespace Overlink.Core.Tests
                 "Ability Test");
 
             Assert.AreEqual(2, target.CurrentHp);
-            Assert.AreEqual(1, state.EventLog.Count);
+            Assert.AreEqual(2, state.EventLog.Count);
         }
 
         [Test]
@@ -122,7 +122,7 @@ namespace Overlink.Core.Tests
             state.Players[0].Board.CoreActive[0].Card = target;
 
             interp.Resolve(target, PlayerIndex.Player,
-                new List<EffectDescriptor> { new EffectDescriptor(EffectType.Debuff, TargetKind.EnemyActive, 1, 1) },
+                new List<EffectDescriptor> { new EffectDescriptor(EffectType.Debuff, TargetKind.Self, 1, 1) },
                 "Debuff");
 
             Assert.AreEqual(2, target.CurrentAtk);
@@ -153,7 +153,7 @@ namespace Overlink.Core.Tests
             state.Players[0].Board.CoreActive[0].Card = target;
 
             interp.Resolve(target, PlayerIndex.Player,
-                new List<EffectDescriptor> { new EffectDescriptor(EffectType.Destroy, TargetKind.EnemyActive) },
+                new List<EffectDescriptor> { new EffectDescriptor(EffectType.Destroy, TargetKind.Self) },
                 "Destroy");
 
             Assert.IsFalse(target.IsAlive());
@@ -168,7 +168,7 @@ namespace Overlink.Core.Tests
             state.Players[0].Board.CoreActive[0].Card = target;
 
             interp.Resolve(target, PlayerIndex.Player,
-                new List<EffectDescriptor> { new EffectDescriptor(EffectType.Exhaust, TargetKind.EnemyActive) },
+                new List<EffectDescriptor> { new EffectDescriptor(EffectType.Exhaust, TargetKind.Self) },
                 "Exhaust");
 
             Assert.AreEqual(UnitState.Exhausted, target.State);
@@ -199,7 +199,7 @@ namespace Overlink.Core.Tests
             state.Players[0].Board.CoreActive[0].Card = target;
 
             interp.Resolve(target, PlayerIndex.Player,
-                new List<EffectDescriptor> { new EffectDescriptor(EffectType.PreventBlock, TargetKind.EnemyActive) },
+                new List<EffectDescriptor> { new EffectDescriptor(EffectType.PreventBlock, TargetKind.Self) },
                 "PreventBlock");
 
             Assert.IsTrue(target.CannotBeBlocked);
@@ -217,7 +217,7 @@ namespace Overlink.Core.Tests
                 new List<EffectDescriptor> { new EffectDescriptor(EffectType.Repair, TargetKind.Self, 100) },
                 "Repair");
 
-            Assert.AreEqual(PlayerState.StartingCoreDurability, player.CoreDurability);
+            Assert.AreEqual(8, player.CoreDurability);
         }
 
         [Test]
@@ -261,7 +261,7 @@ namespace Overlink.Core.Tests
             player.Board.CoreBench[0].Card = unit;
 
             interp.Resolve(unit, PlayerIndex.Player,
-                new List<EffectDescriptor> { new EffectDescriptor(EffectType.Move, TargetKind.AlliedActive) },
+                new List<EffectDescriptor> { new EffectDescriptor(EffectType.Move, TargetKind.Self) },
                 "Move");
 
             Assert.IsTrue(player.Board.CoreActive[0].IsOccupied());

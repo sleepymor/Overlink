@@ -9,6 +9,9 @@ namespace Overlink.Core.Tests
     [TestFixture]
     public class DeckValidatorTests
     {
+        [OneTimeSetUp]
+        public static void OneTimeSetUp() => CardPoolTestHelper.RegisterMvpCardPool();
+
         [Test]
         public void NullDeck_ReturnsError()
         {
