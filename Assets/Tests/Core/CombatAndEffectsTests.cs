@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using Overlink.Core;
 
 namespace Overlink.Core.Tests
 {
