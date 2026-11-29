@@ -100,7 +100,6 @@ namespace Overlink.EditorTools
             TextMeshProUGUI readerBody = Required(readerCard, "ReaderBody").GetComponent<TextMeshProUGUI>();
             TextMeshProUGUI readerFoot = Required(readerCard, "ReaderFoot").GetComponent<TextMeshProUGUI>();
             Required(readerCard, "ReaderHint").GetComponent<TextMeshProUGUI>();
-            TextMeshProUGUI inspectionDetails = EnsureInspectionDetails(reader);
 
             SerializedObject so = new SerializedObject(hud);
             Set(so, "phaseControls", phase);
@@ -136,7 +135,6 @@ namespace Overlink.EditorTools
             Set(so, "readerTitle", readerTitle);
             Set(so, "readerBody", readerBody);
             Set(so, "readerFoot", readerFoot);
-            Set(so, "inspectionDetails", inspectionDetails);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorUtility.SetDirty(hud);
@@ -228,39 +226,6 @@ namespace Overlink.EditorTools
                 image.fillMethod = Image.FillMethod.Horizontal;
             }
             return image;
-        }
-
-        static TextMeshProUGUI EnsureInspectionDetails(Transform reader)
-        {
-            Transform panel = reader.Find("InspectionDetails");
-            GameObject panelGo = panel != null ? panel.gameObject : new GameObject("InspectionDetails", typeof(RectTransform), typeof(Image));
-            if (panel == null) panelGo.transform.SetParent(reader, false);
-            RectTransform rect = panelGo.GetComponent<RectTransform>();
-            if (panel == null)
-            {
-                rect.anchorMin = new Vector2(0.73f, 0.25f);
-                rect.anchorMax = new Vector2(0.98f, 0.75f);
-                rect.offsetMin = Vector2.zero;
-                rect.offsetMax = Vector2.zero;
-            }
-            Image image = panelGo.GetComponent<Image>();
-            image.color = new Color(0.07f, 0.09f, 0.15f, 0.98f);
-            image.raycastTarget = false;
-            Transform textTransform = panelGo.transform.Find("Text");
-            GameObject textGo = textTransform != null ? textTransform.gameObject : new GameObject("Text", typeof(RectTransform));
-            if (textTransform == null) textGo.transform.SetParent(panelGo.transform, false);
-            TextMeshProUGUI text = textGo.GetComponent<TextMeshProUGUI>() ?? textGo.AddComponent<TextMeshProUGUI>();
-            RectTransform textRect = text.rectTransform;
-            textRect.anchorMin = Vector2.zero;
-            textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(18f, 18f);
-            textRect.offsetMax = new Vector2(-18f, -18f);
-            text.raycastTarget = false;
-            text.enableAutoSizing = true;
-            text.fontSizeMin = 12f;
-            text.fontSizeMax = 22f;
-            panelGo.SetActive(false);
-            return text;
         }
 
         static void Set(SerializedObject so, string property, UnityEngine.Object value)

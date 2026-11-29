@@ -240,7 +240,6 @@ namespace Overlink.EditorTools
             errors += Require(hud, "ReaderPanel/CardFace/ReaderBody", typeof(TextMeshProUGUI));
             errors += Require(hud, "ReaderPanel/CardFace/ReaderFoot", typeof(TextMeshProUGUI));
             errors += Require(hud, "ReaderPanel/CardFace/ReaderHint", typeof(TextMeshProUGUI));
-            errors += Require(hud, "ReaderPanel/InspectionDetails/Text", typeof(TextMeshProUGUI));
 
             bool eventSystemFound = false;
             foreach (GameObject root in scene.GetRootGameObjects())

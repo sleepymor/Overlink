@@ -2702,7 +2702,6 @@ namespace Overlink.Match
             inspectRotation = Vector2.zero;
             inspectDragging = false;
             inspectState = coordinator != null ? coordinator.GetMatchState() : null;
-            hud.SetInspectionDetails(card.Definition.Name, CardDetails(card, inspectState));
             UpdateInspectCard();
 
             // The same arrival a card gets when it lands in a socket, so a preview reads as a card being held up
@@ -2725,7 +2724,6 @@ namespace Overlink.Match
             inspectBoxHeight = 0f;
             inspectDragging = false;
             inspectState = null;
-            if (hud != null) hud.SetInspectionDetails(null, null);
         }
 
         /// <summary>
@@ -2756,7 +2754,6 @@ namespace Overlink.Match
             {
                 inspectSignature = signature;
                 inspectCard.Refresh();
-                hud.SetInspectionDetails(inspectSource.Definition.Name, CardDetails(inspectSource, inspectState));
             }
 
             Camera cam = Camera.main;

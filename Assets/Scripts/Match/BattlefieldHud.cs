@@ -486,7 +486,7 @@ namespace Overlink.Match
                     && nodeList != null && nodeRows != null && nodeRows.Length == Board.NodeCount
                     && notice != null && noticeText != null && result != null && resultText != null
                     && returnToMenuButton != null
-                    && bannerTagLeft != null && bannerTagRight != null && inspectionDetails != null;
+                    && bannerTagLeft != null && bannerTagRight != null;
             }
         }
 
@@ -536,7 +536,6 @@ namespace Overlink.Match
             errors += ValidateSerialized("npMeterOpponent", npMeterOpponent);
             errors += ValidateSerialized("bannerTagLeft", bannerTagLeft);
             errors += ValidateSerialized("bannerTagRight", bannerTagRight);
-            errors += ValidateSerialized("inspectionDetails", inspectionDetails);
             errors += ValidateSerialized("nodeList", nodeList);
             errors += ValidateSerialized("notice", notice);
             errors += ValidateSerialized("noticeText", noticeText);
@@ -2310,53 +2309,6 @@ namespace Overlink.Match
             if (targetingPreview == active) return;
             targetingPreview = active;
             if (readerCard != null) readerCard.gameObject.SetActive(!active);
-            if (inspectionDetails != null && inspectionDetails.transform.parent != null)
-                inspectionDetails.transform.parent.gameObject.SetActive(!active && ReaderShowsCard);
-        }
-
-        [SerializeField] TextMeshProUGUI inspectionDetails;
-
-        /// <summary>Companion text for the 3D preview, including the full unabridged ability.</summary>
-        public void SetInspectionDetails(string title, string details)
-        {
-            if (reader == null) return;
-            if (inspectionDetails == null && !string.IsNullOrEmpty(title))
-            {
-                Transform existing = reader.Find("InspectionDetails");
-                if (existing == null && serializedMode)
-                {
-                    Debug.LogError("[BattlefieldHud] Serialized Gameplay HUD is missing ReaderPanel/InspectionDetails.", this);
-                    return;
-                }
-                GameObject panel = existing != null ? existing.gameObject
-                    : new GameObject("InspectionDetails", typeof(RectTransform), typeof(Image));
-                if (existing == null)
-                {
-                    panel.transform.SetParent(reader, false);
-                    RectTransform rect = panel.GetComponent<RectTransform>();
-                    rect.anchorMin = new Vector2(0.73f, 0.25f);
-                    rect.anchorMax = new Vector2(0.98f, 0.75f);
-                    rect.offsetMin = Vector2.zero;
-                    rect.offsetMax = Vector2.zero;
-                    Image image = panel.GetComponent<Image>();
-                    image.color = readerColor;
-                    image.raycastTarget = false;
-                }
-                inspectionDetails = EnsureText("Text", panel.GetComponent<RectTransform>(), readerBodySize,
-                    FontStyles.Normal, textColor, TextAlignmentOptions.TopLeft, out RectTransform textRect, out bool created);
-                if (created)
-                {
-                    textRect.anchorMin = Vector2.zero;
-                    textRect.anchorMax = Vector2.one;
-                    SetRect(textRect, 18f, 18f, 18f, 18f);
-                    inspectionDetails.enableAutoSizing = true;
-                    inspectionDetails.fontSizeMin = 12f;
-                    inspectionDetails.fontSizeMax = readerBodySize;
-                }
-            }
-            if (inspectionDetails == null) return;
-            inspectionDetails.transform.parent.gameObject.SetActive(!targetingPreview && !string.IsNullOrEmpty(title));
-            inspectionDetails.text = string.IsNullOrEmpty(title) ? string.Empty : "<b>" + title + "</b>\n\n" + details;
         }
 
         /// <summary>
