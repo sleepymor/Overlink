@@ -74,10 +74,8 @@ namespace Overlink.Audio
             // Load the player's saved BGM volume before sources are created.
             musicVolume = PlayerPrefs.GetFloat(VolumeKey, musicVolume);
 
-            // Play the track for the scene that just loaded (covers the first scene, which
-            // never fires sceneLoaded).
-            Play(TrackFor(SceneManager.GetActiveScene().name));
-
+            // Create the two AudioSource crossfade sources before playing anything, so
+            // Play() can safely access them from its CrossfadeTo coroutine.
             for (int i = 0; i < _sources.Length; i++)
             {
                 var source = gameObject.AddComponent<AudioSource>();
@@ -87,6 +85,10 @@ namespace Overlink.Audio
                 source.volume = musicVolume;
                 _sources[i] = source;
             }
+
+            // Play the track for the scene that just loaded (covers the first scene, which
+            // never fires sceneLoaded).
+            Play(TrackFor(SceneManager.GetActiveScene().name));
 
             // Load all BGM clips once so scene changes never stall on disk reads.
             _clipMainMenu    = LoadClip(ClipMainMenu);
