@@ -109,6 +109,10 @@ namespace Overlink.EditorTools
                 "SYSTEM / PREFERENCES", 13f, Primary, TextAlignmentOptions.Center, FontStyles.Normal);
             Text(Place(Stretched("Title", canvas), Center, Center, new Vector2(0f, 405f), new Vector2(800f, 60f)),
                 "SETTINGS", 40f, TextBright, TextAlignmentOptions.Center, FontStyles.Bold);
+            Text(Place(Stretched("Build Notice", canvas), Center, Center, new Vector2(0f, -352f), new Vector2(1100f, 40f)),
+                "Artwork in this build was generated with AI tools. Music by composers on OpenTracks (formerly DOVA-SYNDROME), "
+                + "used under its free licence. This is a non-monetized technical demo.",
+                12f, TextDim, TextAlignmentOptions.Center, FontStyles.Normal);
         }
 
         static Button BuildBackButton(Transform canvas)

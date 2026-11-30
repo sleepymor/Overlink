@@ -219,7 +219,7 @@ namespace Overlink.EditorTools
             TMP_InputField identityTag = CreateInput(identity.transform, "Tag Input", "TAG / 3–5 CHARACTERS", .425f);
             Button randomTag = CreateAuthButton(identity.transform, "Random Tag Button", "REROLL", .69f, .345f, .22f, .052f, Control);
             TMP_InputField email = CreateInput(identity.transform, "Email Input", "EMAIL ADDRESS", .32f);
-            CreateText(identity.transform, "Email Purpose", "USED FOR ACCOUNT CONTACT AND FUTURE PURCHASES. NEVER SHOWN TO OTHER PLAYERS.", 10f, Dim, new Vector2(.09f, .245f), new Vector2(.91f, .30f), TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI emailPurpose = CreateText(identity.transform, "Email Purpose", "USED FOR ACCOUNT CONTACT AND FUTURE PURCHASES. NEVER SHOWN TO OTHER PLAYERS.", 10f, Dim, new Vector2(.09f, .245f), new Vector2(.91f, .30f), TextAlignmentOptions.MidlineLeft);
             TextMeshProUGUI identityError = CreateText(identity.transform, "Error", string.Empty, 13f, new Color32(255, 125, 116, 255), new Vector2(.09f, .18f), new Vector2(.91f, .235f), TextAlignmentOptions.MidlineLeft);
             Button save = CreateAuthButton(identity.transform, "Save Button", "SAVE IDENTITY  //  CONTINUE", .09f, .095f, .82f, .07f, Accent);
             Button signOut = CreateAuthButton(identity.transform, "Switch Account Button", "USE A DIFFERENT ACCOUNT", .09f, .025f, .82f, .05f, Control);
@@ -272,6 +272,7 @@ namespace Overlink.EditorTools
             SetRef(serialized, "identityUsernameInput", identityUsername);
             SetRef(serialized, "identityTagInput", identityTag);
             SetRef(serialized, "identityEmailInput", email);
+            SetRef(serialized, "identityEmailPurpose", emailPurpose);
             SetRef(serialized, "identityPreview", preview);
             SetRef(serialized, "identityError", identityError);
             SetRef(serialized, "randomTagButton", randomTag);
@@ -309,7 +310,7 @@ namespace Overlink.EditorTools
             CreateLine(parent, "Signal accent", new Vector2(.07f, .082f), new Vector2(.105f, .082f), Accent);
             CreateText(parent, "Signal detail", "A VERIFIED LINK IS REQUIRED TO ENTER OVERLINK.", 10f, Dim,
                 new Vector2(.12f, .068f), new Vector2(.48f, .095f), TextAlignmentOptions.MidlineLeft);
-            CreateText(parent, "Version", "OVERLINK / AUTH  •  v2026.11.11", 10f, Dim,
+            CreateText(parent, "Version", "OVERLINK / AUTH  •  v2026.12.1", 10f, Dim,
                 new Vector2(.72f, .065f), new Vector2(.94f, .095f), TextAlignmentOptions.MidlineRight);
         }
 

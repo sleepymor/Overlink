@@ -253,7 +253,7 @@ namespace Overlink.Net
             }
 
             string profileEmail = PlayerProfileService.Instance?.CurrentProfile?.email ?? "";
-            if (emailCodeRequired || !await IsEmailVerifiedAsync(profileEmail))
+            if (!EmailCodeWaived && (emailCodeRequired || !await IsEmailVerifiedAsync(profileEmail)))
             {
                 Debug.Log("[AuthFlow] Profile setup complete, email code required.");
                 ChangeState(AuthState.NeedsEmailCode, "");
@@ -278,7 +278,7 @@ namespace Overlink.Net
         public async Task<bool> OnEmailAddressSavedAsync(string email)
         {
             if (!Application.isPlaying) return false;
-            if (!emailCodeRequired && await IsEmailVerifiedAsync(email)) return false;
+            if (EmailCodeWaived || (!emailCodeRequired && await IsEmailVerifiedAsync(email))) return false;
 
             ChangeState(AuthState.NeedsEmailCode, "");
             ShowAuthScene();
@@ -446,7 +446,7 @@ namespace Overlink.Net
             }
             else
             {
-                if (emailCodeRequired || !await IsEmailVerifiedAsync(profile.email))
+                if (!EmailCodeWaived && (emailCodeRequired || !await IsEmailVerifiedAsync(profile.email)))
                 {
                     // Fails closed: if the check cannot run, the player is asked for a code rather than
                     // let in. The code step is the only place that can clear this state.
@@ -517,6 +517,10 @@ namespace Overlink.Net
                 Debug.LogWarning($"[AuthFlow] Google email verification failed: {e.Message}");
             }
         }
+
+        // WebGL skips the code step. The server accepts that build without a verified record, which a
+        // modified client can exploit. This was accepted for the browser build; see VerifiedEmailRouting.
+        static bool EmailCodeWaived => VerifiedEmailRouting.SkipsEmailCode(VerifiedEmailRouting.IsWebGlBuild);
 
         // True only when the server holds a verified record for this exact address. A change of address
         // since verification therefore sends the player back to the code step.

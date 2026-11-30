@@ -271,10 +271,23 @@ namespace Overlink.Net
             finally { IsBusy = false; }
         }
 
+        // Endpoints that run RequireVerifiedAsync on the server. Each one must declare a clientPlatform
+        // parameter in Module.cs, or Cloud Code will reject the extra argument.
+        static readonly HashSet<string> PlatformGatedFunctions = new HashSet<string>
+        {
+            "GetState", "GetOwnBattleDeck", "GrantStarter", "SaveDeck", "SetDeckSelection",
+            "DeleteDeck", "DeleteAllDecks", "OpenPack", "OpenLoyaltyPack", "PurchasePack", "ReportMatch"
+        };
+
         async Task<T> CallAsync<T>(string function, Dictionary<string, object> args)
         {
             if (CloudCodeService.Instance == null)
                 throw new InvalidOperationException("Cloud Code is not initialized.");
+            if (PlatformGatedFunctions.Contains(function))
+            {
+                args ??= new Dictionary<string, object>();
+                args["clientPlatform"] = VerifiedEmailRouting.ClientPlatform(VerifiedEmailRouting.IsWebGlBuild);
+            }
             return await CloudCodeService.Instance.CallModuleEndpointAsync<T>(ModuleName, function, args);
         }
 

@@ -18,6 +18,7 @@ public sealed class EmailVerificationModule
     private const string OtpKeyPrefix = "email_otp_";
     private const string OtpKey = "pending_code";
     private const string VerifiedKey = "overlink_email_verified_v1";
+    private const string WebGlPlatform = "webgl";
     private const string ResendKeySecret = "RESEND_KEY";
     private const string ResendFromSecret = "RESEND_FROM";
     private const string GoogleClientId = "368956467694-isuifa9vd7u9guimip7hr61uf5o83jdt.apps.googleusercontent.com";
@@ -49,10 +50,12 @@ public sealed class EmailVerificationModule
     }
 
     // Progression endpoints call this first. Only server code writes the protected verified record, so a
-    // modified client cannot pass it by sending its own claim.
-    internal static async Task RequireVerifiedAsync(IExecutionContext context, IGameApiClient api)
+    // modified client cannot pass it by sending its own claim. Accepted exception: a client that sends
+    // "webgl" skips this check, so a modified client can claim that platform and bypass it.
+    internal static async Task RequireVerifiedAsync(IExecutionContext context, IGameApiClient api, string clientPlatform)
     {
         RequirePlayer(context);
+        if (clientPlatform == WebGlPlatform) return;
         var result = await api.CloudSaveData.GetProtectedItemsAsync(context, context.ServiceToken!,
             context.ProjectId!, context.PlayerId!, new List<string> { VerifiedKey });
         var item = result.Data.Results.FirstOrDefault(entry => entry.Key == VerifiedKey);

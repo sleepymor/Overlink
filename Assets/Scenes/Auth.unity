@@ -6724,7 +6724,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "OVERLINK / AUTH  \u2022  v2026.11.11"
+  m_text: "OVERLINK / AUTH  \u2022  v2026.12.1"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 3a7f1e2d4c5b6a998877665544332211, type: 2}
   m_sharedMaterial: {fileID: 9075866700831747235, guid: 3a7f1e2d4c5b6a998877665544332211, type: 2}
@@ -9677,6 +9677,7 @@ MonoBehaviour:
   identityUsernameInput: {fileID: 1080395120}
   identityTagInput: {fileID: 212600124}
   identityEmailInput: {fileID: 1244872867}
+  identityEmailPurpose: {fileID: 1185097073}
   identityPreview: {fileID: 1423458468}
   identityError: {fileID: 1976073304}
   randomTagButton: {fileID: 973214471}
@@ -10092,7 +10093,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 
+  m_text: "\u200B"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 3a7f1e2d4c5b6a998877665544332211, type: 2}
   m_sharedMaterial: {fileID: 9075866700831747235, guid: 3a7f1e2d4c5b6a998877665544332211, type: 2}

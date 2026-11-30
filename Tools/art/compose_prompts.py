@@ -12,7 +12,7 @@ Merges three sources into one spec per card:
 Output: Tools/art/prompt_specs.json
 
 Subject class defaults (verified pipeline, MEMORY.md normal-card presets):
-    Unit     -> human  (animagine-xl-3.1, ClearHand LoRA 1.5/1.0, (1girl:1.2) front-load)
+    Unit     -> human  (animagine-xl-3.1, LoRA 1.5/1.0, (1girl:1.2) front-load)
     Relay    -> mecha  (illustrious-xl-v0.1, LoRA 0.0/0.0)
     Ability  -> effect (illustrious-xl-v0.1, LoRA 0.0/0.0, structure tokens + focal object)
     Protocol -> effect (same as Ability)

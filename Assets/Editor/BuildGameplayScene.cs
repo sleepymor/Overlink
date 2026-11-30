@@ -382,7 +382,7 @@ namespace Overlink.EditorTools
             }
         }
 
-        const string BattlefieldPrefabPath = "Assets/Prefabs/Battlefield.prefab";
+        const string BattlefieldPrefabPath = "Assets/Resources/Prefabs/Battlefield.prefab";
 
         /// <summary>
         /// A pile position in the board's plane, as an anchor position in the Match root's plane. The two

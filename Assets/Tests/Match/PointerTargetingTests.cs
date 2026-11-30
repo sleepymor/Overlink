@@ -438,13 +438,13 @@ namespace Overlink.Match.Tests
 
         // ---- The shipped asset -------------------------------------------------------------
         // Everything above proves that a <em>procedurally built</em> board clicks. The scene does not ship a
-        // procedural board: it ships Assets/Prefabs/Battlefield.prefab, and BuildBoard() <em>binds</em> to it by
+        // procedural board: it ships Assets/Resources/Prefabs/Battlefield.prefab, and BuildBoard() <em>binds</em> to it by
         // name rather than rebuilding. So the asset is under test in its own right. A hand-edit that overlaps two
         // sockets, renames one, or bolts a collider onto one is invisible to every test above and shows up in
         // play as a click that lands on the wrong card - which is exactly the failure mode a player has no way to
         // describe. Same assertions, run against the thing the game actually loads.
 
-        const string BattlefieldPrefabPath = "Assets/Prefabs/Battlefield.prefab";
+        const string BattlefieldPrefabPath = "Assets/Resources/Prefabs/Battlefield.prefab";
 
         /// <summary>
         /// Loads the shipped prefab under a throwaway presenter and returns the board root, asserting the bind

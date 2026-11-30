@@ -7,7 +7,7 @@ namespace Overlink.EditorTools
 {
     /// <summary>
     /// Builds the <see cref="BattlefieldPresenter"/>'s board geometry in <b>edit mode</b> and saves it as
-    /// <c>Assets/Prefabs/Battlefield.prefab</c>, so the board is a real hierarchy object you can select,
+    /// <c>Assets/Resources/Prefabs/Battlefield.prefab</c>, so the board is a real hierarchy object you can select,
     /// tweak and reuse instead of geometry that only exists once you press Play.
     /// <para>
     /// The prefab contains no behaviour - just the tile/label/caption hierarchy with the layout already
@@ -19,7 +19,7 @@ namespace Overlink.EditorTools
     /// </summary>
     public static class BuildBattlefieldPrefab
     {
-        const string PrefabPath = "Assets/Prefabs/Battlefield.prefab";
+        const string PrefabPath = "Assets/Resources/Prefabs/Battlefield.prefab";
 
         [MenuItem("Overlink/Battlefields/Build Battlefield Prefab")]
         public static void BuildFromMenu()

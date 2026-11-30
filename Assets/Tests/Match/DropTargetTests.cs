@@ -281,7 +281,7 @@ namespace Overlink.Match.Tests
         // ---- The board's geometry ------------------------------------------------------
 
         /// <summary>The board furniture the gameplay scene actually instantiates, bound by tile name.</summary>
-        const string BattlefieldPrefabPath = "Assets/Prefabs/Battlefield.prefab";
+        const string BattlefieldPrefabPath = "Assets/Resources/Prefabs/Battlefield.prefab";
 
         /// <summary>
         /// Builds a fresh board on a throwaway GameObject so the hit-test can be exercised without entering
@@ -554,7 +554,7 @@ namespace Overlink.Match.Tests
         [Test]
         public void FindDropTarget_BindsTheShippedPrefabAndResolvesEveryPlayerSocket()
         {
-            // The scene does not build its board: it binds one from Assets/Prefabs/Battlefield.prefab, which
+            // The scene does not build its board: it binds one from Assets/Resources/Prefabs/Battlefield.prefab, which
             // is a different code path (FindTile rather than MakeTile). The slot identity is keyed off the
             // tile NAME precisely so both paths agree, and this is the test that proves the shipped prefab
             // still spells those names the way the contract expects.

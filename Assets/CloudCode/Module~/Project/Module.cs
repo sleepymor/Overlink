@@ -32,7 +32,7 @@ public sealed class ProgressionModule
     private const string ProtectedBattleDeckKey = "overlink_battle_deck_v1";
     // Update this server-side policy when a release becomes mandatory. Deploy the module
     // before raising the minimum.
-    private const string MinimumClientVersion = "2026.11.11";
+    private const string MinimumClientVersion = "2026.12.1";
     private const string UpdateUrl = "https://github.com/sleepymor/Overlink/releases/latest";
     private const int CurrentSchema = 3;
     private const int PackSize = 5;
@@ -55,9 +55,9 @@ public sealed class ProgressionModule
     }
 
     [CloudCodeFunction("GetState")]
-    public async Task<CloudStateResponse> GetState(IExecutionContext context, IGameApiClient api)
+    public async Task<CloudStateResponse> GetState(IExecutionContext context, IGameApiClient api, string clientPlatform = "")
     {
-        await EmailVerificationModule.RequireVerifiedAsync(context, api);
+        await EmailVerificationModule.RequireVerifiedAsync(context, api, clientPlatform);
         PlayerState state = await LoadState(context, api, context.AccessToken!, context.PlayerId!);
         if (BackfillStarterCredits(state))
             await SaveState(context, api, context.AccessToken!, context.PlayerId!, state);
@@ -67,9 +67,9 @@ public sealed class ProgressionModule
     // Only returns the caller's own selected deck. The unranked Relay prototype may
     // forward this to its host; it is not proof that a modified client sent this result.
     [CloudCodeFunction("GetOwnBattleDeck")]
-    public async Task<DeckDto> GetOwnBattleDeck(IExecutionContext context, IGameApiClient api)
+    public async Task<DeckDto> GetOwnBattleDeck(IExecutionContext context, IGameApiClient api, string clientPlatform = "")
     {
-        await EmailVerificationModule.RequireVerifiedAsync(context, api);
+        await EmailVerificationModule.RequireVerifiedAsync(context, api, clientPlatform);
         if (string.IsNullOrWhiteSpace(context.PlayerId) || string.IsNullOrWhiteSpace(context.AccessToken))
             throw new InvalidOperationException("An authenticated player is required.");
         PlayerState state = await LoadState(context, api, context.AccessToken!, context.PlayerId!);
@@ -82,9 +82,9 @@ public sealed class ProgressionModule
     }
 
     [CloudCodeFunction("GrantStarter")]
-    public async Task<CloudStateResponse> GrantStarter(IExecutionContext context, IGameApiClient api, string faction)
+    public async Task<CloudStateResponse> GrantStarter(IExecutionContext context, IGameApiClient api, string faction, string clientPlatform = "")
     {
-        await EmailVerificationModule.RequireVerifiedAsync(context, api);
+        await EmailVerificationModule.RequireVerifiedAsync(context, api, clientPlatform);
         PlayerState state = await LoadState(context, api, context.AccessToken!, context.PlayerId!);
         if (state.StarterGranted)
         {
@@ -103,9 +103,9 @@ public sealed class ProgressionModule
     }
 
     [CloudCodeFunction("SaveDeck")]
-    public async Task<CloudStateResponse> SaveDeck(IExecutionContext context, IGameApiClient api, DeckDto deck)
+    public async Task<CloudStateResponse> SaveDeck(IExecutionContext context, IGameApiClient api, DeckDto deck, string clientPlatform = "")
     {
-        await EmailVerificationModule.RequireVerifiedAsync(context, api);
+        await EmailVerificationModule.RequireVerifiedAsync(context, api, clientPlatform);
         PlayerState state = await LoadState(context, api, context.AccessToken!, context.PlayerId!);
         if (!state.StarterGranted) throw new InvalidOperationException("Starter collection is not granted.");
         ValidateDeck(state, deck);
@@ -126,9 +126,9 @@ public sealed class ProgressionModule
 
     [CloudCodeFunction("SetDeckSelection")]
     public async Task<CloudStateResponse> SetDeckSelection(IExecutionContext context, IGameApiClient api,
-        string activeDeckId, string battleDeckId)
+        string activeDeckId, string battleDeckId, string clientPlatform = "")
     {
-        await EmailVerificationModule.RequireVerifiedAsync(context, api);
+        await EmailVerificationModule.RequireVerifiedAsync(context, api, clientPlatform);
         PlayerState state = await LoadState(context, api, context.AccessToken!, context.PlayerId!);
         if (!string.IsNullOrEmpty(activeDeckId) && state.Decks.All(d => d.Id != activeDeckId))
             throw new InvalidOperationException("Unknown active deck.");
@@ -153,9 +153,9 @@ public sealed class ProgressionModule
     }
 
     [CloudCodeFunction("DeleteDeck")]
-    public async Task<CloudStateResponse> DeleteDeck(IExecutionContext context, IGameApiClient api, string deckId)
+    public async Task<CloudStateResponse> DeleteDeck(IExecutionContext context, IGameApiClient api, string deckId, string clientPlatform = "")
     {
-        await EmailVerificationModule.RequireVerifiedAsync(context, api);
+        await EmailVerificationModule.RequireVerifiedAsync(context, api, clientPlatform);
         PlayerState state = await LoadState(context, api, context.AccessToken!, context.PlayerId!);
         if (string.IsNullOrWhiteSpace(deckId)) throw new InvalidOperationException("Deck id is required.");
         int removed = state.Decks.RemoveAll(deck => deck.Id == deckId);
@@ -173,9 +173,9 @@ public sealed class ProgressionModule
     }
 
     [CloudCodeFunction("DeleteAllDecks")]
-    public async Task<CloudStateResponse> DeleteAllDecks(IExecutionContext context, IGameApiClient api)
+    public async Task<CloudStateResponse> DeleteAllDecks(IExecutionContext context, IGameApiClient api, string clientPlatform = "")
     {
-        await EmailVerificationModule.RequireVerifiedAsync(context, api);
+        await EmailVerificationModule.RequireVerifiedAsync(context, api, clientPlatform);
         PlayerState state = await LoadState(context, api, context.AccessToken!, context.PlayerId!);
         state.Decks.Clear();
         state.ActiveDeckId = "";
@@ -187,9 +187,9 @@ public sealed class ProgressionModule
 
     [CloudCodeFunction("OpenPack")]
     public async Task<CloudStateResponse> OpenPack(IExecutionContext context, IGameApiClient api,
-        int packCount = 1, string requestId = "")
+        int packCount = 1, string requestId = "", string clientPlatform = "")
     {
-        await EmailVerificationModule.RequireVerifiedAsync(context, api);
+        await EmailVerificationModule.RequireVerifiedAsync(context, api, clientPlatform);
         PlayerState state = await LoadState(context, api, context.AccessToken!, context.PlayerId!);
         string operationId = NormalizeRequestId(requestId, "Pack opening");
         int count = packCount == 10 ? 10 : packCount == 1 ? 1 : 0;
@@ -229,9 +229,9 @@ public sealed class ProgressionModule
 
     [CloudCodeFunction("OpenLoyaltyPack")]
     public async Task<CloudStateResponse> OpenLoyaltyPack(IExecutionContext context, IGameApiClient api,
-        string requestId = "")
+        string requestId = "", string clientPlatform = "")
     {
-        await EmailVerificationModule.RequireVerifiedAsync(context, api);
+        await EmailVerificationModule.RequireVerifiedAsync(context, api, clientPlatform);
         PlayerState state = await LoadState(context, api, context.AccessToken!, context.PlayerId!);
         string operationId = NormalizeRequestId(requestId, "Loyalty pack opening");
         if (state.PackOpenReceipts.TryGetValue(operationId, out PackOpenReceiptDto previous))
@@ -265,9 +265,9 @@ public sealed class ProgressionModule
 
     [CloudCodeFunction("PurchasePack")]
     public async Task<CloudStateResponse> PurchasePack(IExecutionContext context, IGameApiClient api,
-        int packCount = 1, string requestId = "")
+        int packCount = 1, string requestId = "", string clientPlatform = "")
     {
-        await EmailVerificationModule.RequireVerifiedAsync(context, api);
+        await EmailVerificationModule.RequireVerifiedAsync(context, api, clientPlatform);
         PlayerState state = await LoadState(context, api, context.AccessToken!, context.PlayerId!);
         int count = packCount == 10 ? 10 : packCount == 1 ? 1 : 0;
         if (count == 0) throw new InvalidOperationException("Pack purchase must be for one or ten packs.");
@@ -312,9 +312,9 @@ public sealed class ProgressionModule
 
     [CloudCodeFunction("ReportMatch")]
     public async Task<CloudStateResponse> ReportMatch(IExecutionContext context, IGameApiClient api,
-        string matchId, string result, bool versusAi, string opponentPlayerId = "")
+        string matchId, string result, bool versusAi, string opponentPlayerId = "", string clientPlatform = "")
     {
-        await EmailVerificationModule.RequireVerifiedAsync(context, api);
+        await EmailVerificationModule.RequireVerifiedAsync(context, api, clientPlatform);
         if (string.IsNullOrWhiteSpace(matchId)) throw new InvalidOperationException("Match id is required.");
         string normalized = NormalizeResult(result);
         PlayerState current = await LoadState(context, api, context.AccessToken!, context.PlayerId!);

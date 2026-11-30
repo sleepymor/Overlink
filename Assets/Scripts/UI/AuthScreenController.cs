@@ -55,10 +55,12 @@ namespace Overlink.UI
         [SerializeField] TMP_InputField identityUsernameInput;
         [SerializeField] TMP_InputField identityTagInput;
         [SerializeField] TMP_InputField identityEmailInput;
+        [SerializeField] TextMeshProUGUI identityEmailPurpose;
         [SerializeField] TextMeshProUGUI identityPreview;
         [SerializeField] TextMeshProUGUI identityError;
         [SerializeField] Button randomTagButton;
         [SerializeField] Button saveIdentityButton;
+        string verifiedGoogleEmail;
         [SerializeField] Button signOutButton;
 
         [Header("Starter faction")]
@@ -351,6 +353,42 @@ namespace Overlink.UI
             SetPanel(identityStep, ageDone);
             SetPanel(factionStep, false);
             RefreshIdentityPreview();
+            ResolveVerifiedGoogleEmailAsync();
+        }
+
+        /// <summary>
+        /// A Google player's address was verified by the server at sign-in, so the identity step does not
+        /// ask for it again. If the server has no verified record, the row stays visible and the player
+        /// types an address as before.
+        /// </summary>
+        async void ResolveVerifiedGoogleEmailAsync()
+        {
+            verifiedGoogleEmail = null;
+            SetEmailRowVisible(true);
+
+            if (AccountManager.Instance == null || AccountManager.Instance.Kind != AccountKind.Google) return;
+
+            try
+            {
+                CloudPlayerDataService cloud = CloudPlayerDataService.Instance ?? CloudPlayerDataService.EnsureInstance();
+                EmailVerificationState state = await cloud.GetEmailVerifiedAsync();
+                string address = VerifiedEmailRouting.VerifiedGoogleEmail(AccountKind.Google, state);
+                if (address == null) return;
+
+                verifiedGoogleEmail = address;
+                if (identityEmailInput != null) identityEmailInput.text = address;
+                SetEmailRowVisible(false);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Auth] Verified Google email unavailable; showing the address field. " + e.Message);
+            }
+        }
+
+        void SetEmailRowVisible(bool visible)
+        {
+            if (identityEmailInput != null) identityEmailInput.gameObject.SetActive(visible);
+            if (identityEmailPurpose != null) identityEmailPurpose.gameObject.SetActive(visible);
         }
 
         public void OnAgeContinueClicked()
@@ -414,7 +452,7 @@ namespace Overlink.UI
 
             string username = identityUsernameInput != null ? identityUsernameInput.text.Trim() : "";
             string tag = (identityTagInput != null ? identityTagInput.text : "").ToUpperInvariant().Trim();
-            string email = identityEmailInput != null ? identityEmailInput.text : "";
+            string email = verifiedGoogleEmail ?? (identityEmailInput != null ? identityEmailInput.text : "");
 
             ClearError(identityError);
 
