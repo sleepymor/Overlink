@@ -1,0 +1,32 @@
+schema: spec-driven
+
+# Project context
+context: |
+  Overlink is a Unity TCG. The C# source under Assets\Scripts is the
+  specification: there is no design document, and the older GDD is retired.
+  Code wins over every document, comment and spec in this repo, always.
+
+  openspec/specs/ holds a derived backfill of the game as implemented, written
+  for humans and agents who will not read 35k lines of C#. It is a snapshot,
+  subordinate to code. When a spec and the code disagree, the code is right and
+  the spec is stale; correct the spec, never the code. A backfill is not a
+  design-intent document and must never be treated as one.
+
+  Behaviour is asserted in Assets\Tests. Requirements here summarise observable
+  behaviour; they are not test plans, and they do not replace the suite.
+
+  Unity is not installed on the agent host. Builds run only through
+  .github/workflows/release-build.yml; never propose or attempt a local build.
+
+# Per-artifact rules
+rules:
+  proposal:
+    - State which capability the change touches and what breaks today without it.
+    - Proposals are about work not yet built. Never describe existing behaviour as if the change introduced it.
+  specs:
+    - Write requirements as observable behaviour of the shipped build, derived from code. Never introduce intent the code does not implement.
+    - Open each capability spec with the date it was derived. A spec with no date is assumed stale. If the requirement does nothing but paraphrase current code, omit it.
+  design:
+    - Only when a decision is genuinely contested or irreversible. Cite the code symbol the decision lands in.
+  tasks:
+    - Each task names the file or symbol it changes. No task may be "update the documentation to match".

@@ -1,0 +1,156 @@
+<mxfile host="65bd71144e">
+    <diagram id="JGtsr5AKDUWAvwkaX4TM" name="Page-1">
+        <mxGraphModel dx="733" dy="570" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0" adaptiveColors="auto">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="start" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=12;fontStyle=1;" value="GameCoordinator Update" vertex="1">
+                    <mxGeometry height="52" width="260" x="490" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="d0" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="ActivePlayer is the AI and the match is live?" vertex="1">
+                    <mxGeometry height="92" width="300" x="470" y="116" as="geometry"/>
+                </mxCell>
+                <mxCell id="p1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="SimpleAI.TakeTurnUntilCombat" vertex="1">
+                    <mxGeometry height="56" width="340" x="450" y="252" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="Pass Upkeep and Draw" vertex="1">
+                    <mxGeometry height="56" width="340" x="450" y="352" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="Main: TryPlayCards within available NP" vertex="1">
+                    <mxGeometry height="56" width="340" x="450" y="452" as="geometry"/>
+                </mxCell>
+                <mxCell id="d1" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="Reached Combat, or 32 phase advances?" vertex="1">
+                    <mxGeometry height="92" width="300" x="470" y="552" as="geometry"/>
+                </mxCell>
+                <mxCell id="p4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="Coordinator opens the defender block window (done or timeout)" vertex="1">
+                    <mxGeometry height="56" width="340" x="450" y="688" as="geometry"/>
+                </mxCell>
+                <mxCell id="p5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="SimpleAI.FinishTurn" vertex="1">
+                    <mxGeometry height="56" width="340" x="450" y="788" as="geometry"/>
+                </mxCell>
+                <mxCell id="p6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="TryAttack with each ready unit" vertex="1">
+                    <mxGeometry height="56" width="340" x="450" y="888" as="geometry"/>
+                </mxCell>
+                <mxCell id="p7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="Pass Combat, End and Cleanup" vertex="1">
+                    <mxGeometry height="56" width="340" x="450" y="988" as="geometry"/>
+                </mxCell>
+                <mxCell id="end" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=12;fontStyle=1;" value="Turn returns to the player" vertex="1">
+                    <mxGeometry height="52" width="260" x="490" y="1088" as="geometry"/>
+                </mxCell>
+                <mxCell id="rej" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="Return without touching the match" vertex="1">
+                    <mxGeometry height="54" width="340" x="1000" y="135" as="geometry"/>
+                </mxCell>
+                <mxCell id="e0" edge="1" parent="1" source="start" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="d0" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="72"/>
+                            <mxPoint x="620" y="116"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e1" edge="1" parent="1" source="d0" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p1" value="Yes">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="208"/>
+                            <mxPoint x="620" y="252"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="1" source="d0" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="rej" value="No">
+                    <mxGeometry relative="1" x="-0.0006" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="770" y="162"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e3" edge="1" parent="1" source="p1" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p2" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="308"/>
+                            <mxPoint x="620" y="352"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="1" source="p2" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p3" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="408"/>
+                            <mxPoint x="620" y="452"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="1" source="p3" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="d1" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="508"/>
+                            <mxPoint x="620" y="552"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e6" edge="1" parent="1" source="d1" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p4" value="Yes">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="644"/>
+                            <mxPoint x="620" y="688"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e7" edge="1" parent="1" source="d1" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p2" value="No: advance a phase and retry">
+                    <mxGeometry relative="1" x="-0.0072" y="80" as="geometry">
+                        <mxPoint as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="470" y="598"/>
+                            <mxPoint x="430" y="598"/>
+                            <mxPoint x="430" y="380"/>
+                            <mxPoint x="450" y="380"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e8" edge="1" parent="1" source="p4" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p5" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="744"/>
+                            <mxPoint x="620" y="788"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e9" edge="1" parent="1" source="p5" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p6" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="844"/>
+                            <mxPoint x="620" y="888"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e10" edge="1" parent="1" source="p6" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p7" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="944"/>
+                            <mxPoint x="620" y="988"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e11" edge="1" parent="1" source="p7" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="end" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="1044"/>
+                            <mxPoint x="620" y="1088"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e12" edge="1" parent="1" source="rej" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="end" value="no command issued">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1170" y="197"/>
+                            <mxPoint x="1170" y="1114"/>
+                            <mxPoint x="750" y="1114"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="note" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=10;" value="The AI issues GameCommands through the same MatchEngine.ExecuteCommand the player uses, so it cannot produce an illegal action. TakeTurnUntilCombat and FinishTurn are split so the coordinator can hold the defender block window open between them. The 32-advance guard stops the phase loop from spinning.  Source: SimpleAI.cs, GameCoordinator.cs." vertex="1">
+                    <mxGeometry height="78" width="1260" x="20" y="1180" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

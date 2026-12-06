@@ -1,0 +1,166 @@
+<mxfile host="65bd71144e">
+    <diagram id="Oc7nG1y7q0zuiVMzRSAB" name="Page-1">
+        <mxGraphModel dx="422" dy="328" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0" adaptiveColors="auto">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="start" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=12;fontStyle=1;" value="Signed-in session" vertex="1">
+                    <mxGeometry height="52" width="260" x="490" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="p1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="DeckLibrary static facade" vertex="1">
+                    <mxGeometry height="56" width="340" x="450" y="116" as="geometry"/>
+                </mxCell>
+                <mxCell id="SnsNAom2txovjkTkWkK_-1" edge="1" parent="1" source="d1" style="edgeStyle=none;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="p2">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="SnsNAom2txovjkTkWkK_-2" connectable="0" parent="SnsNAom2txovjkTkWkK_-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="No" vertex="1">
+                    <mxGeometry relative="1" x="-0.176" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="d1" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="ICloudProgressionBackend installed?" vertex="1">
+                    <mxGeometry height="92" width="300" x="470" y="216" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="CloudPlayerDataService to Cloud Code GetState" vertex="1">
+                    <mxGeometry height="56" width="340" x="450" y="352" as="geometry"/>
+                </mxCell>
+                <mxCell id="p4" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="Cloud Save overlink_progression_v1 (JSON)" vertex="1">
+                    <mxGeometry height="64" width="300" x="470" y="452" as="geometry"/>
+                </mxCell>
+                <mxCell id="p5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="Module.LoadState: deserialize CloudPlayerState" vertex="1">
+                    <mxGeometry height="56" width="340" x="450" y="560" as="geometry"/>
+                </mxCell>
+                <mxCell id="d2" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="schemaVersion current?" vertex="1">
+                    <mxGeometry height="92" width="300" x="470" y="660" as="geometry"/>
+                </mxCell>
+                <mxCell id="p7" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="Protected record: ownership and battle deck" vertex="1">
+                    <mxGeometry height="64" width="300" x="470" y="796" as="geometry"/>
+                </mxCell>
+                <mxCell id="p8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="LoadTrustedOwnership checks the deck against owned copies" vertex="1">
+                    <mxGeometry height="56" width="340" x="450" y="904" as="geometry"/>
+                </mxCell>
+                <mxCell id="p9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="DeckLibrary and CollectionData expose decks to the UI" vertex="1">
+                    <mxGeometry height="56" width="340" x="450" y="1004" as="geometry"/>
+                </mxCell>
+                <mxCell id="end" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=12;fontStyle=1;" value="Decks usable in match" vertex="1">
+                    <mxGeometry height="52" width="260" x="490" y="1104" as="geometry"/>
+                </mxCell>
+                <mxCell id="p6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="Normalize and migrate the record" vertex="1">
+                    <mxGeometry height="56" width="340" x="1000" y="678" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=11;" value="PlayerPrefs fallback (isolated editor tests only)" vertex="1">
+                    <mxGeometry height="54" width="340" x="60" y="245" as="geometry"/>
+                </mxCell>
+                <mxCell id="e0" edge="1" parent="1" source="start" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p1" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="72"/>
+                            <mxPoint x="620" y="116"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e1" edge="1" parent="1" source="p1" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="d1" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="172"/>
+                            <mxPoint x="620" y="216"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="1" source="d1" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p3" value="Yes">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="308"/>
+                            <mxPoint x="620" y="352"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="1" source="p3" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p4" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="408"/>
+                            <mxPoint x="620" y="452"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="1" source="p4" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p5" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="516"/>
+                            <mxPoint x="620" y="560"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e6" edge="1" parent="1" source="p5" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="d2" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="616"/>
+                            <mxPoint x="620" y="660"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e7" edge="1" parent="1" source="d2" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p6" value="No">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="770" y="706"/>
+                            <mxPoint x="1000" y="706"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e8" edge="1" parent="1" source="p6" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p7" value="migrated">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1170" y="734"/>
+                            <mxPoint x="1170" y="828"/>
+                            <mxPoint x="770" y="828"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e9" edge="1" parent="1" source="d2" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p7" value="Yes">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="752"/>
+                            <mxPoint x="620" y="796"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e10" edge="1" parent="1" source="p7" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p8" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="860"/>
+                            <mxPoint x="620" y="904"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e11" edge="1" parent="1" source="p8" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="p9" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="960"/>
+                            <mxPoint x="620" y="1004"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e12" edge="1" parent="1" source="p9" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="end" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="1060"/>
+                            <mxPoint x="620" y="1104"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e13" edge="1" parent="1" source="p2" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;" target="end" value="local only">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="230" y="299"/>
+                            <mxPoint x="205" y="1130"/>
+                            <mxPoint x="490" y="1130"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="note" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=10;" value="Match state is transient and is never saved. Persistent: unlocked card ids, decks, the tutorial flag and settings. LoadTrustedOwnership refuses to trust the client-writable default record for ownership or the battle deck, which is why the protected record is read last.  Source: DeckLibrary.cs, ICloudProgressionBackend, CloudPlayerDataService.cs, Assets/CloudCode/Module~/Project/Module.cs (LoadState, schemaVersion), CollectionData.cs." vertex="1">
+                    <mxGeometry height="78" width="1500" x="20" y="1196" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

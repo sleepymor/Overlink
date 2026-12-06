@@ -1,0 +1,151 @@
+<mxfile host="65bd71144e">
+    <diagram id="cTjG6rSpSdYWAwvHdvhM" name="Page-1">
+        <mxGraphModel dx="1272" dy="989" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0" adaptiveColors="auto">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="p" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=28;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=12;fontStyle=1;align=left;spacingLeft=8;" value="Player build: 7 runtime assemblies" vertex="1">
+                    <mxGeometry height="810" width="1250" x="25" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="match" parent="p" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=10;align=center;" value="Overlink.Match&lt;br&gt;GameCoordinator, BattlefieldPresenter" vertex="1">
+                    <mxGeometry height="66" width="250" x="390" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="ui" parent="p" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=10;align=center;" value="Overlink.UI&lt;br&gt;MainMenuController, DeckbuilderController" vertex="1">
+                    <mxGeometry height="66" width="250" x="30" y="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="net" parent="p" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=10;align=center;" value="Overlink.Net&lt;br&gt;NetBootstrap, LobbyManager, AuthFlowController" vertex="1">
+                    <mxGeometry height="66" width="250" x="515" y="360" as="geometry"/>
+                </mxCell>
+                <mxCell id="persist" parent="p" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=10;align=center;" value="Overlink.Persistence&lt;br&gt;DeckLibrary, ICloudProgressionBackend" vertex="1">
+                    <mxGeometry height="66" width="250" x="30" y="654" as="geometry"/>
+                </mxCell>
+                <mxCell id="cards" parent="p" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=10;align=center;" value="Overlink.Cards&lt;br&gt;CardAsset, CardView, HandController" vertex="1">
+                    <mxGeometry height="66" width="250" x="340" y="450" as="geometry"/>
+                </mxCell>
+                <mxCell id="vfx" parent="p" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=10;align=center;" value="Overlink.Vfx&lt;br&gt;UiBar, UiTween, shaders" vertex="1">
+                    <mxGeometry height="66" width="250" x="985" y="250" as="geometry"/>
+                </mxCell>
+                <mxCell id="core" parent="p" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=10;align=center;fontStyle=1;" value="Overlink.Core  ·  references = [ ]  ·  noEngineReferences = true&lt;br&gt;MatchEngine, MatchState, Board, EffectInterpreter, AuthoritativeCommandBoundary&lt;br&gt;Compiles as plain .NET: no UnityEngine using in any Core file" vertex="1">
+                    <mxGeometry height="90" width="400" x="745" y="700" as="geometry"/>
+                </mxCell>
+                <mxCell id="e0" edge="1" parent="p" source="match" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="ui" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="515" y="193"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e1" edge="1" parent="p" source="match" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="net" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="515" y="247"/>
+                            <mxPoint x="640" y="247"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="p" source="match" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="persist" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="310" y="83"/>
+                            <mxPoint x="310" y="687"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e3" edge="1" parent="p" source="match" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="cards" value="">
+                    <mxGeometry relative="1" x="0.0365" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="515" y="250"/>
+                            <mxPoint x="465" y="250"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="p" source="match" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="vfx" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1110" y="83"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="p" source="match" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="core" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="925" y="83"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e6" edge="1" parent="p" source="ui" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="net" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="155" y="393"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e7" edge="1" parent="p" source="ui" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="persist" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e8" edge="1" parent="p" source="ui" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="vfx" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="155" y="140"/>
+                            <mxPoint x="1110" y="140"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e9" edge="1" parent="p" source="ui" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" target="cards" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e10" edge="1" parent="p" source="ui" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="core" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="155" y="150"/>
+                            <mxPoint x="945" y="150"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e11" edge="1" parent="p" source="net" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="persist" value="">
+                    <mxGeometry relative="1" x="0.0016" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="640" y="687"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e12" edge="1" parent="p" source="net" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.374;entryY=-0.005;entryDx=0;entryDy=0;entryPerimeter=0;" target="core" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="894.6" y="393"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e13" edge="1" parent="p" source="persist" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="core" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="155" y="745"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e14" edge="1" parent="p" source="cards" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=default;defaultLabelBackgroundColor=page;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="core" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="715" y="483"/>
+                            <mxPoint x="715" y="745"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ed" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=10;align=center;" value="Overlink.Editor&lt;br&gt;Editor platform only, absent from the player build" vertex="1">
+                    <mxGeometry height="90" width="240" x="1300" y="400" as="geometry"/>
+                </mxCell>
+                <mxCell id="eed" edge="1" parent="1" source="ed" style="endArrow=block;endFill=1;fontSize=10;strokeColor=#000000;fontColor=#000000;dashed=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="p" value="references every runtime assembly">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1290" y="760"/>
+                            <mxPoint x="490" y="760"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="leg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=5;strokeColor=#000000;fillColor=none;fontColor=#000000;fontSize=10;" value="Arrow = one asmdef reference, read from references[] in each Overlink.*.asmdef, pointing from dependent to dependency.&lt;br&gt;Every runtime assembly references Core; Core references nothing and Overlink.Vfx references no Overlink assembly.&lt;br&gt;The GDD three-layer model (Presentation, Domain, Persistence) is not the build graph; these seven assemblies are." vertex="1">
+                    <mxGeometry height="74" width="900" x="30" y="840" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
