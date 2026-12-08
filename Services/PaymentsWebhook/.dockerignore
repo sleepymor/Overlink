@@ -1,0 +1,4 @@
+**
+!PaymentsWebhook.csproj
+!*.cs
+!Dockerfile

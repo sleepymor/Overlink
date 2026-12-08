@@ -9,6 +9,7 @@ namespace Overlink.UI
         public const string Deckbuilder = "Deckbuilder";
         public const string Collection  = "Collection";
         public const string Gacha       = "Gacha";
+        public const string TopUp       = "TopUp";
         public const string RevealGacha = "RevealGacha";
         public const string Settings    = "Settings";
         public const string Tutorial    = "Tutorial";

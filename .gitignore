@@ -17,6 +17,14 @@ Obj/
 # Cloud Code module project and solution are source, not generated IDE files
 !Assets/CloudCode/**/*.csproj
 !Assets/CloudCode/**/*.sln
+!Tools/Progression.Tests/Progression.Tests.csproj
+!Tools/PaymentsProbe/PaymentsProbe.csproj
+!Tools/SandboxProvision/SandboxProvision.csproj
+!Services/PaymentsWebhook/PaymentsWebhook.csproj
+!Tools/PaymentsWebhook.Tests/PaymentsWebhook.Tests.csproj
+**/bin/
+**/obj/
+**/TestResults/
 
 # Test Runner bootstrap scenes (regenerated on every PlayMode run)
 Assets/InitTestScene*

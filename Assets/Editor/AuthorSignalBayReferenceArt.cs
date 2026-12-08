@@ -80,6 +80,7 @@ namespace Overlink.EditorTools
             ApplySidebar(bay);
             ApplyRightPanel(bay);
             ApplyCreditReadout(screen.transform);
+            AuthorTopUpScene.AddShortcut();
             ApplyFooter(bay);
 
             EditorSceneManager.MarkSceneDirty(scene);

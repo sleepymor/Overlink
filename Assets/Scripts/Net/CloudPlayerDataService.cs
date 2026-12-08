@@ -120,6 +120,15 @@ namespace Overlink.Net
             }
         }
 
+        /// <summary>Payment refresh must not apply a response after sign-out/account replacement.</summary>
+        public async Task RefreshForPaymentsAsync(Func<bool> isCurrent)
+        {
+            RequireSignedIn();
+            if (!isCurrent()) return;
+            var response = await CallAsync<CloudStateResponse>("GetState", null);
+            if (isCurrent()) Apply(response?.state);
+        }
+
         public async Task<CloudPlayerState> GrantStarterAsync(Faction faction)
         {
             RequireSignedIn();

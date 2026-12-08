@@ -89,6 +89,7 @@ namespace Overlink.UI
         PlayerProfileService profileService;
         AccountManager accountManager;
         bool purchaseInFlight;
+        public Button topUpButton;
         SynchronizationContext unityContext;
 
         void Awake()
@@ -98,6 +99,7 @@ namespace Overlink.UI
             if (openOneButton != null) openOneButton.onClick.AddListener(() => OpenReveal(0));
             if (openTenButton != null) openTenButton.onClick.AddListener(() => OpenReveal(1));
             if (returnButton != null) returnButton.onClick.AddListener(() => SceneLoader.Load(SceneIndex.Collection));
+            if (topUpButton != null) topUpButton.onClick.AddListener(() => SceneLoader.LoadFrom(SceneIndex.TopUp, SceneIndex.Gacha));
             BindLiveCounters();
             playerIdentityText = transform.Find("Figma Signal Bay/Account")?.GetComponent<TMP_Text>();
             selectedPackLabel = transform.Find("Figma Signal Bay/Selected Label")?.GetComponent<TMP_Text>();

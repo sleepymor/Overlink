@@ -54,6 +54,7 @@ namespace Overlink.Net
         public CloudPackCard[] lastLoyaltyPack = Array.Empty<CloudPackCard>();
         public Dictionary<string, CloudPurchaseReceipt> purchaseReceipts = new Dictionary<string, CloudPurchaseReceipt>();
         public Dictionary<string, CloudPackOpenReceipt> packOpenReceipts = new Dictionary<string, CloudPackOpenReceipt>();
+        public Dictionary<string, CloudPaymentReceipt> paymentReceipts = new Dictionary<string, CloudPaymentReceipt>();
 
         public int OwnedCopies(string cardId)
         {
@@ -184,6 +185,14 @@ namespace Overlink.Net
         public int packCount;
         public int cost;
         public int loyaltyRewards;
+    }
+
+    [Serializable]
+    public sealed class CloudPaymentReceipt
+    {
+        public string transactionId = "";
+        public string packageId = "";
+        public int totalCredits;
     }
 
     [Serializable]

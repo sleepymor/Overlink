@@ -1,0 +1,27 @@
+{
+  "status": "NOT_DEPLOYED_OWNER_SELECTION_REQUIRED",
+  "provider": null,
+  "account": null,
+  "region": null,
+  "httpsHostname": null,
+  "alertContact": null,
+  "ugsOwnerApprovalConfirmed": false,
+  "Payments": {
+    "ProjectId": "467bcece-28d8-4091-9b3c-8138c7a02dca",
+    "EnvironmentId": "ff807509-790a-4ab0-90aa-0b2a9aac70dc",
+    "ReconcileSeconds": 5
+  },
+  "container": {
+    "port": 8080,
+    "alwaysOn": true,
+    "minReplicas": 1,
+    "readOnlyRootFilesystem": true,
+    "runAsNonRoot": true,
+    "dropCapabilities": ["ALL"],
+    "noNewPrivileges": true,
+    "livenessPath": "/health/live",
+    "readinessPath": "/health/ready"
+  },
+  "notificationPath": "/payments/midtrans/notifications",
+  "returnPath": "/payments/return"
+}

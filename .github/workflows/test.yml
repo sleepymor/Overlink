@@ -9,6 +9,59 @@ permissions:
   contents: read
 
 jobs:
+  test-payments-webhook:
+    name: Payment ingress tests and container smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.404"
+      - name: Test ingress and reconciliation
+        run: dotnet test Tools/PaymentsWebhook.Tests/PaymentsWebhook.Tests.csproj --configuration Release --logger "trx;LogFileName=webhook.trx" --results-directory TestResults/webhook
+      - name: Build pinned non-root container
+        run: docker build --tag overlink-payments:ci Services/PaymentsWebhook
+      - name: Smoke test fail-closed container without secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --name payments-smoke --read-only --cap-drop ALL --security-opt no-new-privileges --publish 127.0.0.1:18080:8080 overlink-payments:ci
+          trap 'docker rm --force payments-smoke >/dev/null' EXIT
+          curl --fail --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:18080/health/live
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:18080/health/ready)" = "503"
+          curl --fail --silent http://127.0.0.1:18080/payments/return | grep -q 'does not confirm payment'
+          test "$(docker inspect --format '{{.Config.User}}' payments-smoke)" != "0"
+          test -n "$(docker inspect --format '{{.Config.User}}' payments-smoke)"
+      - name: Retain webhook test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webhook-test-results
+          path: TestResults/webhook
+
+  test-progression:
+    name: Cloud Code progression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "6.0.x"
+      - name: Test protected progression and payment grants
+        run: dotnet test Tools/Progression.Tests/Progression.Tests.csproj --configuration Release --logger "trx;LogFileName=progression.trx" --results-directory TestResults/progression
+      - name: Compile maintenance tools
+        run: |
+          dotnet build Tools/SandboxProvision/SandboxProvision.csproj --configuration Release
+          dotnet build Tools/PaymentsProbe/PaymentsProbe.csproj --configuration Release
+      - name: Retain test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: progression-test-results
+          path: TestResults/progression
+
   test-editmode:
     name: EditMode tests (dotnet test)
     runs-on: ubuntu-latest
@@ -28,10 +81,14 @@ jobs:
         working-directory: Assets/Tests/Core
         run: dotnet test Overlink.Core.Tests.csproj
 
-  test-playmode:
-    name: PlayMode tests (Unity Editor)
+  test-unity:
+    name: Unity ${{ matrix.testMode }} tests
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        testMode: [editmode, playmode]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,12 +96,12 @@ jobs:
           fetch-depth: 0
           lfs: true
 
-      - name: Run PlayMode tests via Unity
+      - name: Run Unity tests
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          testMode: playmode
+          testMode: ${{ matrix.testMode }}
           unityVersion: 2022.3.62f3
           customImage: unityci/editor:ubuntu-2022.3.62f3-linux-il2cpp-3

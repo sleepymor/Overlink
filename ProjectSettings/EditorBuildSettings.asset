@@ -65,4 +65,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Tutorial.unity
     guid: e0c728e57e9eb3649bcfeb39fba909a1
+  - enabled: 1
+    path: Assets/Scenes/TopUp.unity
+    guid: aa08376e573bf0e46895a7af975066e7
   m_configObjects: {}
