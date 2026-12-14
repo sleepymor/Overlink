@@ -380,6 +380,33 @@ namespace Overlink.Match.Tests
         }
 
         /// <summary>
+        /// Aiming is a different job from reading. While a unit is picked up the card stops being the thing the
+        /// player is looking at - the socket they have to click is - so it leaves the middle of the board, shrinks
+        /// to a fraction of the reader, and takes the edge it was configured to. The four Node plates sit at the
+        /// corners, so a full-size reader standing at the left edge would cover the bottom-left one outright.
+        /// </summary>
+        [Test]
+        public void TryGetReaderCardBox_DocksTheCardToTheEdgeWhileTargeting()
+        {
+            BattlefieldHud hud = NewHud();
+            hud.ShowReaderCard("YOUR NODE 2 ACTIVE");
+            Canvas.ForceUpdateCanvases();
+            Assert.IsTrue(hud.TryGetReaderCardBox(out _, out float readingHeight));
+
+            hud.SetTargetingPreview(true);
+            Assert.IsTrue(hud.TryGetReaderCardBox(out Vector2 docked, out float dockedHeight));
+
+            Assert.Less(dockedHeight, readingHeight,
+                "the preview must shrink, not merely move: a card 650 pixels tall covers a Node wherever it stands");
+            Assert.LessOrEqual(dockedHeight, hud.targetingPreviewHeight * Screen.height + 0.5f,
+                "the docked card is capped by the configured fraction of the frame");
+            Assert.AreEqual(Screen.width * hud.targetingPreviewAnchor.x, docked.x, 0.5f,
+                "and it stands at the configured edge");
+            Assert.Less(docked.x, Screen.width * 0.25f,
+                "an edge is the point: the middle of the board has to stay clear enough to click a target on it");
+        }
+
+        /// <summary>
         /// A panel with no geometry hands back false rather than a zero-height box: the presenter reads that as
         /// "fall back to the text sheet", which is the difference between a readable card and a card of zero size
         /// standing in the middle of the board.
@@ -626,6 +653,30 @@ namespace Overlink.Match.Tests
             Transform confirm = hud.transform.Find("PhaseControls/ConfirmLineupButton");
             Assert.IsNotNull(confirm, "The confirm button must exist to be selected when the bar opens.");
             Assert.IsTrue(confirm.gameObject.activeSelf, "Opening the setup bar must show the confirm button.");
+        }
+
+        [Test]
+        public void IsPointerOverControls_ADimmedButtonYieldsOnlyWhenTheClickLayerAsks()
+        {
+            // The rail's left band hangs over the player's own Bench rank, and most of those buttons are dimmed
+            // for most of a turn. A dimmed button is not an offer, so a player aiming at a socket behind it must
+            // be able to click through - while a button that still does something keeps its click, because
+            // ending a turn is not something to lose to a socket underneath.
+            BattlefieldHud hud = NewHud();
+            hud.SetRail(BattlefieldHud.RailKey.SwingCore, true, false);
+
+            var rect = hud.transform.Find("PhaseControls/AttackButton") as RectTransform;
+            Assert.IsNotNull(rect, "the swing button is the one drawn over the player's Bench rank");
+            Vector2 inside = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
+
+            Assert.IsTrue(hud.IsPointerOverControls(inside),
+                "the drag contract is unchanged: a dimmed button still occupies the space a drag would start from");
+            Assert.IsFalse(hud.IsPointerOverControls(inside, liveOnly: true),
+                "the click layer must be able to see past a button that cannot do anything");
+
+            hud.SetRail(BattlefieldHud.RailKey.SwingCore, true, true);
+            Assert.IsTrue(hud.IsPointerOverControls(inside, liveOnly: true),
+                "a live button keeps the click that would otherwise fall through to the socket behind it");
         }
 
         [Test]

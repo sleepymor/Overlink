@@ -5,7 +5,9 @@
     "Overlink.Core",
     "Overlink.Match",
     "Overlink.Cards",
+    "Overlink.UI",
     "Unity.TextMeshPro",
+    "UnityEngine.UI",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

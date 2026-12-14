@@ -24,7 +24,8 @@ namespace Overlink.EditorTools
             "Assets/Scenes/RevealGacha.unity",
             "Assets/Scenes/Collection.unity",
             "Assets/Scenes/Gameplay.unity",
-            "Assets/Scenes/Settings.unity"
+            "Assets/Scenes/Settings.unity",
+            "Assets/Scenes/Tutorial.unity"
         };
 
         [MenuItem("Overlink/UI/Audit Serialized UI Integrity")]

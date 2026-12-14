@@ -225,6 +225,16 @@ namespace Overlink.Match
                  "SPENT and SUMMONING stay readable while the card beneath them turns.")]
         public Vector3 opponentCardExtraRotation;
 
+        [Header("Drop targeting")]
+        [Tooltip("How far outside a socket's own footprint a dragged card still counts as aimed at it, in board " +
+                 "units. This is what makes a drop forgiving: the pointer decides the socket, and the card only " +
+                 "has to be near the slot rather than exactly on it.\n" +
+                 "0.25 is about half a Bench socket's width (0.54), or roughly 25 screen pixels at the shipped " +
+                 "framing. Zero restores the old edge-to-edge rule, where the pointer had to be inside the " +
+                 "socket. An exact hit always wins over a near one, so a generous margin cannot pull the glow " +
+                 "off the socket the player is actually standing on.")]
+        public float dropSnapMargin = 0.25f;
+
         // ---- Tabletop -------------------------------------------------------------
         // The tabletop is sized to its content and nothing else. Since the status layer moved to
         // BattlefieldHud the widest content is still the pair of outer Node plates (x = +/-6.9) and the
@@ -1826,15 +1836,15 @@ namespace Overlink.Match
         }
 
         /// <summary>
-        /// The view-ray drop test, expressed the way the hand reports a drag: as the card's world position.
+        /// The view-ray drop test, expressed the way the hand reports a drag: the point the player is aiming
+        /// with, in world space.
         /// <para>
-        /// This is the one the drop path should call. Asking "what socket is under this card" only has an
-        /// answer once the card may not lie on the table at all, and the answer is whatever the card
+        /// This is the one the drop path should call. Asking "what socket is under this point" only has an
+        /// answer once the card may not lie on the table at all, and the answer is whatever the point
         /// <em>covers</em> - so the world point is folded back to the pixel it projects to and handed to
-        /// <see cref="FindDropTargetAtScreen"/>. For a card resting just above the board the two tests agree
-        /// to within the card's hover height, which is well inside a socket, so nothing that worked before
-        /// changes; for a card held in front of the lens the straight-down test lands behind the board and
-        /// finds nothing, which is why it cannot be the only route.
+        /// <see cref="FindDropTargetAtScreen"/>. The hand passes the cursor, not the centre of the card it is
+        /// carrying: the card hangs off the pointer by however it was grabbed, and the pointer is the thing the
+        /// player is actually aiming with.
         /// </para>
         /// </summary>
         public BoardSlot FindDropTargetAtScreenByWorld(Vector3 worldPos)
@@ -1865,6 +1875,13 @@ namespace Overlink.Match
 
         /// <summary>
         /// The footprint probe both entry points share, in board-root coordinates.
+        /// <para>
+        /// Two passes. The first asks whether the point is inside a socket's own footprint, which is exact and
+        /// unchanged. Only when that finds nothing does the second pass allow <see cref="dropSnapMargin"/> of
+        /// slack around each socket - the pointer only has to be near the slot, not on it. Keeping the passes
+        /// apart is what stops a generous margin from stealing a highlight: a point just outside a Bench slot
+        /// must not pull the glow off the Active socket the player is standing on.
+        /// </para>
         /// </summary>
         BoardSlot FindDropTargetInBoardSpace(Vector3 point)
         {
@@ -1874,19 +1891,10 @@ namespace Overlink.Match
                 return null;
             }
 
-            Tile best = null;
-            float bestDistance = float.MaxValue;
-
-            // A tile is a holder GameObject with a scaled cube child, so its centre comes from the world
-            // transform (valid for the prefab-bound hierarchy too) and its half-extent from the cube's
-            // authored localScale, which is expressed in board-root units.
-            Probe(playerCoreActive, ref best, ref bestDistance, point);
-            Probe(playerCoreBench, ref best, ref bestDistance, point);
-            Probe(new[] { playerProtocol }, ref best, ref bestDistance, point);
-            for (int n = 0; n < Board.NodeCount; n++)
+            Tile best = ProbePlayerSockets(point, 0f);
+            if (best == null && dropSnapMargin > 0f)
             {
-                Probe(nodePlayerActive[n], ref best, ref bestDistance, point);
-                Probe(nodePlayerBench[n], ref best, ref bestDistance, point);
+                best = ProbePlayerSockets(point, dropSnapMargin);
             }
 
             highlightedTile = best;
@@ -1894,11 +1902,37 @@ namespace Overlink.Match
         }
 
         /// <summary>
-        /// Keeps the closest tile in <paramref name="best"/> whose footprint contains <paramref name="point"/>,
-        /// given in board-root space. Depth is ignored: a dragged card floats above the table on the board's
-        /// local Z, so only the X/Y footprint decides whether a socket is under it.
+        /// The nearest player socket to <paramref name="point"/>, within <paramref name="margin"/> of its own
+        /// footprint. Nearest to the socket's centre, so two margins that overlap still resolve to the one the
+        /// player is pointing at.
         /// </summary>
-        void Probe(Tile[] tiles, ref Tile best, ref float bestDistance, Vector3 point)
+        Tile ProbePlayerSockets(Vector3 point, float margin)
+        {
+            Tile best = null;
+            float bestDistance = float.MaxValue;
+
+            // A tile is a holder GameObject with a scaled cube child, so its centre comes from the world
+            // transform (valid for the prefab-bound hierarchy too) and its half-extent from the cube's
+            // authored localScale, which is expressed in board-root units.
+            Probe(playerCoreActive, ref best, ref bestDistance, point, margin);
+            Probe(playerCoreBench, ref best, ref bestDistance, point, margin);
+            Probe(new[] { playerProtocol }, ref best, ref bestDistance, point, margin);
+            for (int n = 0; n < Board.NodeCount; n++)
+            {
+                Probe(nodePlayerActive[n], ref best, ref bestDistance, point, margin);
+                Probe(nodePlayerBench[n], ref best, ref bestDistance, point, margin);
+            }
+
+            return best;
+        }
+
+        /// <summary>
+        /// Keeps the closest tile in <paramref name="best"/> whose footprint - grown by
+        /// <paramref name="margin"/> on every side - contains <paramref name="point"/>, given in board-root
+        /// space. Depth is ignored: a dragged card floats above the table on the board's local Z, so only the
+        /// X/Y footprint decides whether a socket is under it.
+        /// </summary>
+        void Probe(Tile[] tiles, ref Tile best, ref float bestDistance, Vector3 point, float margin)
         {
             if (tiles == null)
             {
@@ -1907,7 +1941,7 @@ namespace Overlink.Match
 
             for (int i = 0; i < tiles.Length; i++)
             {
-                if (!TryHit(tiles[i], point, out float distance))
+                if (!TryHit(tiles[i], point, margin, out float distance))
                 {
                     continue;
                 }
@@ -1921,12 +1955,12 @@ namespace Overlink.Match
         }
 
         /// <summary>
-        /// True when <paramref name="point"/> (in board-root units) lies inside this tile's footprint, with
-        /// the squared distance to its centre on output. Depth is ignored for the same reason
-        /// <see cref="FindDropTarget"/> ignores it: the tiles are laid out flat and the thing being tested
-        /// floats above them.
+        /// True when <paramref name="point"/> (in board-root units) lies inside this tile's footprint grown by
+        /// <paramref name="margin"/>, with the squared distance to its centre on output. Depth is ignored for the
+        /// same reason <see cref="FindDropTarget"/> ignores it: the tiles are laid out flat and the thing being
+        /// tested floats above them.
         /// </summary>
-        bool TryHit(Tile tile, Vector3 point, out float distanceSquared)
+        bool TryHit(Tile tile, Vector3 point, float margin, out float distanceSquared)
         {
             distanceSquared = float.MaxValue;
             if (tile == null || tile.Body == null)
@@ -1941,7 +1975,7 @@ namespace Overlink.Match
             Vector3 half = HalfExtentInBoardUnits(tile.Body.transform);
             float dx = point.x - center.x;
             float dy = point.y - center.y;
-            if (Mathf.Abs(dx) > half.x || Mathf.Abs(dy) > half.y)
+            if (Mathf.Abs(dx) > half.x + margin || Mathf.Abs(dy) > half.y + margin)
             {
                 return false;
             }
@@ -2004,6 +2038,56 @@ namespace Overlink.Match
         }
 
         /// <summary>
+        /// Looks up a socket tile by its coordinates, whether or not anything stands on it. The tutorial
+        /// needs to point at an empty Node socket before the player fills it, which <see cref="TileOf"/>
+        /// cannot answer because there is no card to ask about yet.
+        /// </summary>
+        public Tile TileForSlot(SlotType type, int index, int nodeIndex, PlayerIndex owner)
+        {
+            switch (type)
+            {
+                case SlotType.CoreActive:
+                    return At(owner == PlayerIndex.Player ? playerCoreActive : opponentCoreActive, index);
+                case SlotType.CoreBench:
+                    return At(owner == PlayerIndex.Player ? playerCoreBench : opponentCoreBench, index);
+                case SlotType.NodeActive:
+                    return At(owner == PlayerIndex.Player
+                        ? At(nodePlayerActive, nodeIndex)
+                        : At(nodeOpponentActive, nodeIndex), index);
+                case SlotType.NodeBench:
+                    return At(owner == PlayerIndex.Player
+                        ? At(nodePlayerBench, nodeIndex)
+                        : At(nodeOpponentBench, nodeIndex), index);
+                case SlotType.Protocol:
+                    return owner == PlayerIndex.Player ? playerProtocol : opponentProtocol;
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>The Core's durability plate, which is the click target for a direct Core strike.</summary>
+        public Tile CorePlateTile(PlayerIndex who)
+        {
+            return who == PlayerIndex.Player ? playerCorePlate : opponentCorePlate;
+        }
+
+        /// <summary>One of the four Node plates, shared by both sides of that battlefield.</summary>
+        public Tile NodePlateTile(int nodeIndex)
+        {
+            return At(nodePlate, nodeIndex);
+        }
+
+        static Tile At(Tile[] tiles, int index)
+        {
+            return tiles != null && index >= 0 && index < tiles.Length ? tiles[index] : null;
+        }
+
+        static Tile[] At(Tile[][] tiles, int index)
+        {
+            return tiles != null && index >= 0 && index < tiles.Length ? tiles[index] : null;
+        }
+
+        /// <summary>
         /// Resolves a screen point to the tabletop object under it, by casting through the board's own plane.
         /// <para>
         /// Deliberately not a <c>Physics</c> raycast: the tile cubes have no colliders, because the hand's
@@ -2056,7 +2140,9 @@ namespace Overlink.Match
 
             for (int i = 0; i < pickables.Count; i++)
             {
-                if (!TryHit(pickables[i], point, out float distance))
+                // Exact footprints only: a click means the thing under the pointer, and snap slack belongs to
+                // the drop layer, not to reading or targeting a card.
+                if (!TryHit(pickables[i], point, 0f, out float distance))
                 {
                     continue;
                 }
@@ -3936,6 +4022,9 @@ namespace Overlink.Match
                 case PickMark.LineupTarget:
                     float placementStrength = Mathf.Lerp(0.38f, 0.72f, pulse);
                     return Color.Lerp(baseTint, new Color(0.20f, 0.95f, 1.00f), placementStrength);
+                case PickMark.Tutorial:
+                    float tutorialStrength = Mathf.Lerp(0.42f, 0.78f, pulse);
+                    return Color.Lerp(baseTint, new Color(0.25f, 0.95f, 1.00f), tutorialStrength);
                 default: return baseTint;
             }
         }
@@ -4861,6 +4950,13 @@ namespace Overlink.Match
 
             /// <summary>A player-side socket that accepts the card tapped in the hand for two-click deploy.</summary>
             DeployTarget,
+
+            /// <summary>
+            /// The object a tutorial step is asking the player to look at or click. Disjoint from every
+            /// other mark by construction: the tutorial owns the board while it holds this, and the pointer
+            /// layer's own marks are cleared when a step begins.
+            /// </summary>
+            Tutorial,
         }
     }
 }

@@ -1,23 +1,33 @@
 # Credits
 
-Last checked: 2026-12-01 (OpenTracks licence page; the licence's 2026 wording applies)
+Last checked: 2026-12-14 (music attribution; artwork licences checked 2026-12-01)
 
 This is a non-monetized technical demo.
 
 ## Music
 
-Background music is from OpenTracks (formerly DOVA-SYNDROME), used under its free licence (https://dova-s.jp/help/articles/license/). The licence permits commercial and game use and does not require credit.
+Background music is by **faxjri**. © faxjri, all rights reserved.
 
-**Known licence risk:** the four MP3 files ship unencrypted and unconverted. OpenTracks prohibition 8 bans use "without conversion, where end users can easily access and copy the audio file." This build knowingly does not meet that condition. The decision was made for this non-monetized technical demo. Before any release, either encrypt or convert the tracks, get written permission from OpenTracks, or replace the music.
+| File | Scene |
+|---|---|
+| `BREAK_THE_LIMIT_MainMenu.ogg` | Main Menu, Settings |
+| `DIGITAL_EVOLUTION_Battle.ogg` | Gameplay |
+| `MEMORY_OF_ME_Collection.ogg` | Collection, Deckbuilder |
+| `SYNTHETIC_SOUL_SignalBay.ogg` | Gacha (Signal Bay) |
+| `FIRST_AWAKENING_Auth.ogg` | Auth |
 
-| File | Track title | Composer | Composer terms checked |
-|---|---|---|---|
-| `Dusk_Colors_Collection.mp3` | Dusk Colors Collection | Not verified | No |
-| `haze_Battle.mp3` | haze (Battle) | Not verified | No |
-| `Residual_Light_SignalBay.mp3` | Residual Light (Signal Bay) | Not verified | No |
-| `Twilight_Triangle_MainMenu.mp3` | Twilight Triangle (Main Menu) | Not verified | No |
+The tracks ship as Ogg Vorbis under `Assets/Resources/Audio/BGM/` and are credited on the Settings screen ("Music by faxjri (© faxjri, all rights reserved)"). Redistribution or reuse outside this build needs faxjri's permission.
 
-Composer names and any per-track terms are not yet confirmed. The OpenTracks site did not let us search by title, and the web search tool failed during the check. Fill in the composer column and the terms column from each track's page before any release.
+### Retired tracks
+
+The four OpenTracks (formerly DOVA-SYNDROME) MP3s remain in `Assets/Resources/Audio/BGM/old/` but are no longer referenced by `BgmManager`. They still sit under `Resources/`, so they are packed into the build; move or delete them when the build size matters.
+
+| File | Track title |
+|---|---|
+| `Dusk_Colors_Collection.mp3` | Dusk Colors Collection |
+| `haze_Battle.mp3` | haze (Battle) |
+| `Residual_Light_SignalBay.mp3` | Residual Light (Signal Bay) |
+| `Twilight_Triangle_MainMenu.mp3` | Twilight Triangle (Main Menu) |
 
 ## Artwork
 

@@ -3857,6 +3857,7 @@ GameObject:
   m_Component:
   - component: {fileID: 614330265}
   - component: {fileID: 614330266}
+  - component: {fileID: 614330267}
   m_Layer: 0
   m_Name: Auth Camera
   m_TagString: MainCamera
@@ -3930,6 +3931,14 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!81 &614330267
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 614330264}
+  m_Enabled: 1
 --- !u!1 &624215683
 GameObject:
   m_ObjectHideFlags: 0

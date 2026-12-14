@@ -35,15 +35,17 @@ namespace Overlink.Audio
         // ── Tracks ──────────────────────────────────────────────────────────────
         // Loaded from Resources/Audio/BGM at runtime so no Inspector assignment is required.
         const string ResourceRoot = "Audio/BGM";
-        const string ClipMainMenu    = "Twilight_Triangle_MainMenu";
-        const string ClipGameplay    = "haze_Battle";
-        const string ClipCollection  = "Dusk_Colors_Collection";
-        const string ClipSignalBay   = "Residual_Light_SignalBay";
+        const string ClipMainMenu    = "BREAK_THE_LIMIT_MainMenu";
+        const string ClipGameplay    = "DIGITAL_EVOLUTION_Battle";
+        const string ClipCollection  = "MEMORY_OF_ME_Collection";
+        const string ClipSignalBay   = "SYNTHETIC_SOUL_SignalBay";
+        const string ClipAuth        = "FIRST_AWAKENING_Auth";
 
         AudioClip _clipMainMenu;
         AudioClip _clipGameplay;
         AudioClip _clipCollection;
         AudioClip _clipSignalBay;
+        AudioClip _clipAuth;
 
         // ── Playback ────────────────────────────────────────────────────────────
         readonly AudioSource[] _sources = new AudioSource[2];
@@ -86,15 +88,17 @@ namespace Overlink.Audio
                 _sources[i] = source;
             }
 
-            // Play the track for the scene that just loaded (covers the first scene, which
-            // never fires sceneLoaded).
-            Play(TrackFor(SceneManager.GetActiveScene().name));
-
-            // Load all BGM clips once so scene changes never stall on disk reads.
+            // Load all BGM clips before the first Play() so the starting scene's track is
+            // never null, and so later scene changes never stall on disk reads.
             _clipMainMenu    = LoadClip(ClipMainMenu);
             _clipGameplay    = LoadClip(ClipGameplay);
             _clipCollection  = LoadClip(ClipCollection);
             _clipSignalBay   = LoadClip(ClipSignalBay);
+            _clipAuth        = LoadClip(ClipAuth);
+
+            // Play the track for the scene that just loaded (covers the first scene, which
+            // never fires sceneLoaded).
+            Play(TrackFor(SceneManager.GetActiveScene().name));
 
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
@@ -121,7 +125,8 @@ namespace Overlink.Audio
                 SceneIndex.Deckbuilder => "Collection",
                 SceneIndex.Gacha       => "SignalBay",
                 SceneIndex.Settings    => "MainMenu", // settings screen plays menu music
-                SceneIndex.Auth        => null,  // no music during auth
+                SceneIndex.Auth        => "Auth",
+                SceneIndex.Tutorial    => "Gameplay", // the tutorial is fought on the battlefield
                 _                      => null,
             };
         }
@@ -166,6 +171,7 @@ namespace Overlink.Audio
                 "Gameplay"  => _clipGameplay,
                 "Collection" => _clipCollection,
                 "SignalBay" => _clipSignalBay,
+                "Auth"      => _clipAuth,
                 null        => null,
                 _           => null,
             };
@@ -176,7 +182,7 @@ namespace Overlink.Audio
             var path = $"{ResourceRoot}/{nameWithoutExtension}";
             var clip = Resources.Load<AudioClip>(path);
             if (clip == null)
-                Debug.LogWarning($"[BgmManager] Could not load BGM clip '{path}'. Make sure the file lives under Assets/Resources/Audio/BGM/.");
+                Debug.LogWarning($"[BgmManager] Could not load BGM clip '{path}'. Make sure the file lives under Assets/Resources/Audio/BGM/ as .ogg or .mp3 — Unity cannot import .webm as an AudioClip.");
             return clip;
         }
 

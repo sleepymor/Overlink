@@ -232,6 +232,23 @@ namespace Overlink.Match
             }
 
             Rect fan = hand.RestingFootprintViewport(boardCamera);
+
+            // A placement gesture is not a pointer that happens to be near the fan: the player is being asked
+            // to tap a socket that the fan is lying across, so the fan has no business sitting up for it. It
+            // drops all the way to the same cap an uncover is held to - a fraction of its OWN height, which is
+            // the unit sinkCapFraction is quoted in, not a fraction of the frame - and comes back the moment
+            // the gesture ends. Deciding this here rather than inside DecideTarget keeps the pointer rule
+            // (piles, dead zone, rise on approach) exactly what its tests pin.
+            //
+            // Never while a card is in hand: the fan's plane is the plane a drag is measured on, so moving it
+            // under the pointer would walk the card away from the cursor. DecideTarget vetoes the sink for the
+            // same reason, and that veto is older than this branch.
+            if (hand.PointerDeferred && !hand.IsDragging)
+            {
+                hand.SetIdleSinkViewport(Mathf.Max(0f, sinkCapFraction) * fan.height);
+                return;
+            }
+
             Rect deck = PileRect(deckPile, boardCamera, pileFurniture);
             Rect discard = PileRect(discardPile, boardCamera, pileFurniture);
             Vector2 pointer = boardCamera.ScreenToViewportPoint(Input.mousePosition);

@@ -198,10 +198,10 @@ namespace Overlink.Cards
 
         /// <summary>
         /// Optional drop-target probe supplied by the match owner, set together with
-        /// <see cref="playResolverWithSlot"/>. Called every frame a card is dragged with the card's current
-        /// <em>world</em> position; it returns the board slot the play would land in, or null when the card
-        /// is over nothing usable. The owner also draws the highlight for that slot, so the hand stays
-        /// ignorant of the board's geometry.
+        /// <see cref="playResolverWithSlot"/>. Called every frame a card is dragged with the point the player is
+        /// aiming with - the cursor, on the fan's own plane, in <em>world</em> space - not the card's centre. It
+        /// returns the board slot the play would land in, or null when the card is over nothing usable. The
+        /// owner also draws the highlight for that slot, so the hand stays ignorant of the board's geometry.
         /// <para>
         /// A non-null result also lets a release deploy the card <em>without</em> crossing
         /// <see cref="playLineY"/>. That matters because the player's own Active and Bench ranks sit below
@@ -239,6 +239,23 @@ namespace Overlink.Cards
 
         /// <summary>Injected by the match UI to keep a screen-space button from also grabbing a hand card.</summary>
         public Func<Vector2, bool> pointerOverControls;
+
+        /// <summary>
+        /// Injected by the match UI while the board is aiming at a socket that a hand card happens to cover.
+        /// True means "this click is the board's": the fan neither starts a press nor a drag, and the card
+        /// under the pointer stops being an obstacle to the socket behind it. The hand cannot work this out
+        /// for itself - it knows where its cards are, not what the board would do with them - so it is asked
+        /// the same question the board asks before it acts.
+        /// </summary>
+        public Func<Vector2, bool> pointerYieldsToBoard;
+
+        /// <summary>
+        /// True while a click-to-place gesture is live (a card armed for deployment, or a unit picked up to
+        /// strike something). The fan drops clear of the board for the duration, because the sockets a player
+        /// is being asked to tap are the ones it is lying on top of. Written every frame by whoever owns the
+        /// gesture; a hand with nothing aiming at it stays exactly where it was.
+        /// </summary>
+        public bool PointerDeferred { get; set; }
 
         // The slot under the card as of the last drag update, replayed to the gate on release.
         BoardSlot pendingDropSlot;
@@ -735,10 +752,20 @@ namespace Overlink.Cards
         void Update()
         {
             if (cam == null) return;
-            if (dragged == null && pointerOverControls != null && pointerOverControls(Input.mousePosition))
+
+            // Two owners can take the pointer away from the fan, and neither of them is about the fan's own
+            // state: a button drawn over it, and a board that is aiming at a socket under it. Both are asked
+            // before any press is started, because a press begun here is a press the board will not get.
+            if (dragged == null)
             {
-                if (hovered != null) { Unhover(hovered); hovered = null; }
-                return;
+                Vector2 pointer = Input.mousePosition;
+                bool overControls = pointerOverControls != null && pointerOverControls(pointer);
+                bool overBoard = pointerYieldsToBoard != null && pointerYieldsToBoard(pointer);
+                if (overControls || overBoard)
+                {
+                    if (hovered != null) { Unhover(hovered); hovered = null; }
+                    return;
+                }
             }
 
             // Debug draw/discard only makes sense for the standalone presentation scene. When a match
@@ -764,6 +791,8 @@ namespace Overlink.Cards
                 {
                     CardView heldCard = pressed;
                     bool wasZoomed = showingHeldZoom;
+                    bool moved = ((Vector2)Input.mousePosition - pressPosition).sqrMagnitude
+                        > dragThresholdPixels * dragThresholdPixels;
                     pressed = null;
                     showingHeldZoom = false;
                     if (wasZoomed && heldCard != null)
@@ -774,6 +803,16 @@ namespace Overlink.Cards
                         Hover(heldCard);
                     }
                     UpdateHover();
+
+                    // A tap, which is the whole of the hand's third gesture: hold to read, drag to deploy,
+                    // tap to arm the card for a click-to-place deploy (or to play an Ability outright).
+                    // Raised last, after the fan is back in its resting state, because a handler is allowed
+                    // to change the hand underneath this frame (an Ability plays itself on the tap and
+                    // leaves the fan a card shorter).
+                    if (!wasZoomed && !moved && heldCard != null)
+                    {
+                        CardClicked?.Invoke(heldCard.Data);
+                    }
                     return;
                 }
 
@@ -1080,11 +1119,30 @@ namespace Overlink.Cards
             float tilt = Mathf.Clamp(-vx * tiltFactor, -maxTilt, maxTilt);
             dragged.transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
 
-            // Ask the owner which socket this is over. It highlights the one it accepts, so a lit socket is
-            // a promise the release can rely on, and a dark board means the play is not currently legal.
+            // Ask the owner which socket is being aimed at. It highlights the one it accepts, so a lit socket
+            // is a promise the release can rely on, and a dark board means the play is not currently legal.
+            //
+            // The point handed over is the GRAB POINT - the cursor - not the card's centre. The card hangs off
+            // the pointer by wherever it was picked up, so its middle sits a palm's width away from the thing
+            // the player is aiming with; asking the board about the middle made the player hunt for the cursor
+            // position that put the card's centre on a socket. The card is an extension of the cursor, so the
+            // cursor is what chooses the socket, and the card only has to be near it.
             pendingDropSlot = dropTargetResolver != null
-                ? dropTargetResolver(dragged.Data, dragged.transform.position)
+                ? dropTargetResolver(dragged.Data, GrabPointInWorld())
                 : null;
+        }
+
+        /// <summary>
+        /// Where the player is aiming, in world space: the cursor, folded onto the plane the fan lies in.
+        /// <para>
+        /// On that plane this is the same point <see cref="UpdateDrag"/> builds the card's x/y from, before
+        /// <see cref="grabOffset"/> is added - so the round trip world → pixel lands back on the cursor pixel
+        /// rather than on wherever the card's centre happens to be.
+        /// </para>
+        /// </summary>
+        Vector3 GrabPointInWorld()
+        {
+            return CardSpace.TransformPoint(MouseOnPlane());
         }
 
         void ReleaseDrag()

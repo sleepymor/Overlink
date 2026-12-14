@@ -1,9 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using Overlink.Cards;
 using Overlink.Core;
 
 namespace Overlink.Match.Tests
@@ -625,6 +627,42 @@ namespace Overlink.Match.Tests
             }
         }
 
+        /// <summary>
+        /// The pointer decides the socket, and a socket's own footprint is not the whole of its aim area: just
+        /// outside a Bench rank there is still "that Bench socket", and a drop that refused it would make the
+        /// player aim at a rectangle they cannot see. The margin is one of the presenter's own numbers, so this
+        /// holds at whatever it is tuned to - including zero, where the old edge-to-edge rule comes back.
+        /// </summary>
+        [Test]
+        public void FindDropTarget_SnapsToANearSocketAndRefusesOneBeyondTheMargin()
+        {
+            BattlefieldPresenter presenter = BuildThrowawayBoard(out Transform board);
+            try
+            {
+                Transform body = SocketBody(board, "PlayCoreBench0");
+                Assert.IsNotNull(body, "the outermost Bench socket is the one with clear table beside it");
+
+                float margin = presenter.dropSnapMargin;
+                Assert.Greater(margin, 0f, "a zero margin makes the snap half of this test vacuous");
+
+                // Outward from the leftmost Bench socket: no neighbour, no plate, nothing to confuse the answer.
+                Vector3 half = body.lossyScale * 0.5f;
+                Vector3 near = body.position - new Vector3(half.x + margin * 0.5f, 0f, 0f);
+                BoardSlot snapped = presenter.FindDropTarget(near);
+                Assert.IsNotNull(snapped, "A point just outside the socket is still aimed at it.");
+                Assert.AreEqual(SlotType.CoreBench, snapped.Type);
+                Assert.AreEqual(0, snapped.Index, "and at that socket, not at a neighbour it happens to be near.");
+
+                Vector3 far = body.position - new Vector3(half.x + margin * 2f, 0f, 0f);
+                Assert.IsNull(presenter.FindDropTarget(far),
+                    "Past the margin the pointer is over nothing, and the glow has to go out with it.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(presenter.gameObject);
+            }
+        }
+
         [Test]
         public void ClearDropHighlight_IsSafeBeforeAndAfterATarget()
         {
@@ -640,6 +678,54 @@ namespace Overlink.Match.Tests
             finally
             {
                 Object.DestroyImmediate(presenter.gameObject);
+            }
+        }
+
+        // ---- The click layer's shared deploy rule --------------------------------------
+
+        /// <summary>
+        /// The predicate the click layer asks before it claims a pointer, and the drag asks before it lights a
+        /// socket. It is one method for a reason: a socket that glows for a drag and refuses a click would be
+        /// the same lie told in two places, and the player has no way to tell which half is wrong.
+        /// </summary>
+        [Test]
+        public void CanDeployTo_AcceptsAFreeHostSocketOnlyInThePlayersMainPhase()
+        {
+            MatchState state = CreateMainPhaseState(out _);
+            var view = new CardData("test_unit", "Test Unit", 2, string.Empty, Color.white);
+            BoardSlot bench = state.Players[0].Board.GetSlot(SlotType.CoreBench, 2, -1);
+
+            var go = new GameObject("Deploy rule fixture");
+            // Created inactive on purpose: Awake would run the coordinator's scene wiring, which finds whatever
+            // HandController and HUD the open editor scene happens to hold and binds the fixture to them. The
+            // one question this test asks - CanDeployTo - reads the injected state and nothing else.
+            go.SetActive(false);
+            try
+            {
+                var coordinator = go.AddComponent<GameCoordinator>();
+                typeof(GameCoordinator)
+                    .GetField("matchState", BindingFlags.NonPublic | BindingFlags.Instance)
+                    .SetValue(coordinator, state);
+
+                Assert.IsTrue(coordinator.CanDeployTo(view, bench),
+                    "A free Bench socket, in the Main phase, on the player's turn, is a legal play.");
+
+                state.CurrentPhase = TurnPhase.Draw;
+                Assert.IsFalse(coordinator.CanDeployTo(view, bench),
+                    "Cards are played in the Main phase only - the same rule TryPlayFromUISlot enforces.");
+
+                state.CurrentPhase = TurnPhase.Main;
+                Occupy(bench);
+                Assert.IsFalse(coordinator.CanDeployTo(view, bench),
+                    "An occupied socket is not a deploy target, whether or not it is lit.");
+
+                Assert.IsFalse(coordinator.CanDeployTo(
+                        new CardData("test_elsewhere", "Not In Hand", 2, string.Empty, Color.white), bench),
+                    "A card that is not in this hand cannot be deployed anywhere.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
             }
         }
 

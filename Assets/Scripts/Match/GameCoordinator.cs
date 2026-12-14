@@ -83,6 +83,21 @@ namespace Overlink.Match
         [Tooltip("Upkeep, Draw, End and Cleanup advance automatically. Main and Combat remain player-controlled.")]
         public bool autoAdvanceNonInteractivePhases = true;
 
+        /// <summary>
+        /// Runs a prepared teaching match instead of a real one. Nothing is loaded from the account, the cloud
+        /// or the deck library, no AI is created and no phase advances on its own: the tutorial director owns
+        /// the state and hands it in through <see cref="AdoptTutorialState"/>. The board, hand, HUD and click
+        /// layer are the same ones a real match uses, which is the point of the mode.
+        /// </summary>
+        [Tooltip("Scripted tutorial match. Boots from AdoptTutorialState instead of decks, cloud and lineup.")]
+        public bool tutorialMode;
+
+        /// <summary>
+        /// Extra screen-space UI the pointer must not click through. The tutorial's coach panel registers here;
+        /// both the hand's drag gate and the board's click gate ask it before they act.
+        /// </summary>
+        public Func<Vector2, bool> pointerOverOverlay;
+
         // Serialized on purpose: unlike the fields above it survives a domain reload, which is how we
         // tell "the match has not booted yet" apart from "the match booted but its state was wiped".
         [SerializeField] private bool matchBooted;
@@ -203,7 +218,8 @@ namespace Overlink.Match
             handController.dropTargetCleared = ClearDropTarget;
             handController.pointerOverControls = position =>
                 (battlefieldHud != null && battlefieldHud.IsPointerOverControls(position))
-                || (presenter != null && presenter.IsPointerOverInspect(position));
+                || (presenter != null && presenter.IsPointerOverInspect(position))
+                || IsPointerOverOverlay(position);
             handController.CardPlayed -= OnCardPlayedAnimated;
             handController.CardPlayed += OnCardPlayedAnimated;
             handController.CardNominated -= OnCardNominated;
@@ -234,6 +250,15 @@ namespace Overlink.Match
 
         void Start()
         {
+            // A tutorial match has no decks to load, no seat to authenticate and no lineup to wait for: its
+            // state is handed in whole by TutorialBattleDirector. Starting the normal coroutine here would
+            // race it into a real match built from the saved deck.
+            if (tutorialMode)
+            {
+                initializing = true;
+                return;
+            }
+
             StartCoroutine(InitializeMatch());
         }
 
@@ -1041,7 +1066,7 @@ namespace Overlink.Match
             // called again and every non-serialized field above is wiped, so the match would stay
             // bricked with a null state forever. The serialized boot flag survives, which lets us
             // detect the loss and rebuild the match instead of failing silently on every action.
-            if (matchBooted && matchState == null && !initializing)
+            if (matchBooted && matchState == null && !initializing && !tutorialMode)
             {
                 Debug.LogWarning("[GameCoordinator] Match state was lost (domain reload); restarting the match.");
                 matchStarted = false;
@@ -1052,6 +1077,14 @@ namespace Overlink.Match
             }
 
             if (!matchStarted || matchState == null)
+            {
+                return;
+            }
+
+            // A teaching match is driven by TutorialBattleDirector: it decides when a phase passes, which
+            // rail buttons exist and whether a step is complete. Running the live loop here would advance
+            // phases underneath the lesson, take an AI turn that does not exist, and republish the rail.
+            if (tutorialMode)
             {
                 return;
             }
@@ -1109,6 +1142,9 @@ namespace Overlink.Match
 
         void ReportMatchResultIfNeeded()
         {
+            // A tutorial state is a teaching sandbox, not the player's match: it must never settle a result
+            // against the account or the ranking service.
+            if (tutorialMode) return;
             if (matchReportSubmitted || matchState == null || !matchState.IsMatchOver()) return;
             // Relay-hosted PvP is a prototype and must not affect progression or ratings.
             if (onlineMatch) { matchReportSubmitted = true; return; }
@@ -2131,25 +2167,43 @@ namespace Overlink.Match
                 return null;
             }
 
+            if (!CanDeployTo(cardData, hit))
+            {
+                presenter.ClearDropHighlight();
+                return null;
+            }
+
+            PlayerState player = matchState.Players[0];
+            return player.Board.GetSlot(hit.Type, hit.Index, hit.NodeIndex);
+        }
+
+        /// <summary>
+        /// Whether <paramref name="cardData"/> may be played into <paramref name="slot"/> right now.
+        /// <para>
+        /// The one place this rule is written. A drag's drop highlight and the click layer's armed tap both
+        /// ask it, so a socket that lights up for a drag also accepts a click, and a socket that refuses one
+        /// refuses the other for the same reason. Being on <em>this</em> object rather than in either input
+        /// path is what keeps a click from having to restate phase, turn, cost and slot type in its own words.
+        /// </para>
+        /// </summary>
+        public bool CanDeployTo(CardData cardData, BoardSlot slot)
+        {
+            if (cardData == null || slot == null || matchState == null)
+            {
+                return false;
+            }
+
             PlayerState player = matchState.Players[0];
             CardInstance card = FindHandCard(player, cardData);
-            BoardSlot real = player.Board.GetSlot(hit.Type, hit.Index, hit.NodeIndex);
+            BoardSlot real = player.Board.GetSlot(slot.Type, slot.Index, slot.NodeIndex);
 
-            bool legal = card != null && real != null
+            return card != null && real != null
                 && real.IsFree()
                 && real.CanHost(card.Definition.Type)
                 && !matchState.IsMatchOver()
                 && matchState.ActivePlayer == PlayerIndex.Player
                 && matchState.CurrentPhase == TurnPhase.Main
                 && player.CanAfford(card.Definition.Cost);
-
-            if (!legal)
-            {
-                presenter.ClearDropHighlight();
-                return null;
-            }
-
-            return real;
         }
 
         private void ClearDropTarget()
@@ -2179,6 +2233,80 @@ namespace Overlink.Match
 
         public MatchState GetMatchState() => matchState;
         public MatchEngine GetMatchEngine() => matchEngine;
+
+        /// <summary>True when this coordinator is running a scripted teaching match.</summary>
+        public bool IsTutorialMatch => tutorialMode;
+
+        /// <summary>
+        /// Adds one more screen-space surface to the pointer's "do not click through" list. Called by the
+        /// tutorial coach so its panel and callouts behave like the HUD's own buttons.
+        /// </summary>
+        public bool IsPointerOverOverlay(Vector2 screenPosition)
+        {
+            return pointerOverOverlay != null && pointerOverOverlay(screenPosition);
+        }
+
+        /// <summary>
+        /// Opens a tutorial match on a state the caller has already built. The state is authoritative from
+        /// then on: the engine executes its commands, the hand and board present it, and <see cref="Update"/>
+        /// stays out of the way so the lesson owns the phase and the rail.
+        /// <para>
+        /// The tutorial builder is deliberately not a deck: cards are placed directly, because a lesson needs
+        /// one Unit in a specific socket and a Relay in another, and no legal opening or draw can promise
+        /// that. The state is a real <see cref="MatchState"/>, so every rule the board shows is the real one.
+        /// </para>
+        /// </summary>
+        public void AdoptTutorialState(MatchState state)
+        {
+            if (state == null)
+            {
+                Debug.LogError("[GameCoordinator] AdoptTutorialState was given a null state.");
+                return;
+            }
+
+            matchState = state;
+            List<CardDefinition> pool = MvpCardLibrary.IsRegistered
+                ? new List<CardDefinition>(MvpCardLibrary.All())
+                : new List<CardDefinition>();
+            matchEngine = new MatchEngine(matchState, pool);
+            matchBooted = true;
+            matchStarted = true;
+            initializing = false;
+            aiOpponent = null;
+            matchReportSubmitted = true;
+
+            WireHand();
+            WireHud();
+            SyncHand();
+            if (presenter != null)
+            {
+                // The presenter normally binds its board in Start, and the tutorial's director can run
+                // before that (both default order). Binding here is idempotent and makes the first repaint
+                // actual geometry instead of a null tile array.
+                presenter.BuildBoard();
+                presenter.Repaint(matchState, matchEngine);
+            }
+            if (battlefieldHud != null)
+            {
+                battlefieldHud.HideRail();
+            }
+        }
+
+        /// <summary>
+        /// Executes one command for the tutorial and resyncs the hand. Kept next to the live command gate so
+        /// the tutorial cannot accidentally mutate the state through a second path.
+        /// </summary>
+        public CommandResult ExecuteTutorialCommand(GameCommand command)
+        {
+            if (!matchStarted || matchState == null || matchEngine == null)
+            {
+                return CommandResult.InvalidCommand;
+            }
+
+            CommandResult result = matchEngine.ExecuteCommand(command);
+            SyncHand();
+            return result;
+        }
 
         /// <summary>
         /// True while the opening lineup setup is holding the match open. The views ask this rather than reading

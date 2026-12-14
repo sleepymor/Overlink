@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Overlink.Cards;
 using Overlink.Core;
@@ -78,6 +79,26 @@ namespace Overlink.Match
         CardInstance inspected;
         readonly List<CardInstance> targets = new List<CardInstance>();
 
+        /// <summary>
+        /// Raised for every click the tabletop resolves, including clicks that only open the reader. The
+        /// tutorial listens here because a lesson can ask the player to click a plate or an empty socket,
+        /// which changes no match state and therefore cannot be observed by polling.
+        /// </summary>
+        public event Action<BoardHit> BoardClicked;
+
+        /// <summary>
+        /// Asked before a two-click deploy lands. Null outside a tutorial (every socket the engine accepts
+        /// is allowed); the tutorial uses it so a lesson that needs one specific socket can refuse another
+        /// without the player losing the card.
+        /// </summary>
+        public Func<CardData, BoardSlot, bool> deployGate;
+
+        /// <summary>
+        /// Asked before an attack is committed. Null outside a tutorial. The tutorial uses it to keep a
+        /// Core-strike page from spending the unit's attack on a different target.
+        /// </summary>
+        public Func<CardInstance, CardInstance, bool> attackGate;
+
         // Two-click deploy: the player taps a card in the hand, which sets this, then taps a socket to
         // deploy it there. Cleared on deploy, cancel, or a click on anything that is not a legal deploy
         // socket. While set, board clicks go to deploy first and the attack/block/inspect paths sleep.
@@ -130,6 +151,11 @@ namespace Overlink.Match
             if (hand != null)
             {
                 hand.CardClicked += OnHandCardClicked;
+
+                // The fan and the board both live over the same sockets. This is the one question that
+                // decides who gets a click aimed at one of them, and the hand asks it before it starts a
+                // press - see HandController.pointerYieldsToBoard.
+                hand.pointerYieldsToBoard = BoardCanActAtPointer;
             }
         }
 
@@ -166,6 +192,11 @@ namespace Overlink.Match
             if (hand != null)
             {
                 hand.CardClicked -= OnHandCardClicked;
+
+                // Only this component installs the seam, so a destroyed one has nothing to leave behind:
+                // pointing the fan at a destroyed consumer would keep it asking about a board that is gone.
+                hand.pointerYieldsToBoard = null;
+                hand.PointerDeferred = false;
             }
         }
 
@@ -241,7 +272,10 @@ namespace Overlink.Match
                 WireHud();
             }
 
+            PublishPointerDisposition();
+
             DropStaleSelection();
+            DropStaleDeploy();
 
             Hover();
 
@@ -252,6 +286,7 @@ namespace Overlink.Match
                 // the same reasoning that keeps an off-table misclick from closing it in Click().
                 ClearSelection();
                 ClearBrowse();
+                ClearDeployMode();
                 inspected = null;
                 presenter.ClearDetails();
             }
@@ -263,20 +298,182 @@ namespace Overlink.Match
             BrowsePile();
             PublishDialogueRail();
 
-            if (Input.GetMouseButtonDown(0) && (mode == PickMode.Attack || mode == PickMode.Retreat)
-                && presenter.IsPointerOverInspect(Input.mousePosition))
+            // One question for every click: is this one the board's? UI that merely occupies the screen (the
+            // fan, a dimmed button, the preview card) loses to a socket the current gesture can actually use,
+            // and keeps every click it cannot. The old shape asked three separate guards and a click over the
+            // preview silently cancelled the pick instead of reaching the target behind it.
+            if (Input.GetMouseButtonDown(0))
             {
-                ClearSelection();
-                presenter.ClearDetails();
-                inspected = null;
-                return;
+                // A tutorial panel or callout owns its click. Letting the board read it as well would close
+                // the card the player is being asked to read, or fire the socket behind the panel.
+                if (coordinator != null && coordinator.IsPointerOverOverlay(Input.mousePosition))
+                {
+                    return;
+                }
+
+                if (ClickBelongsToBoard())
+                {
+                    Click();
+                }
+                else if (presenter.IsPointerOverInspect(Input.mousePosition))
+                {
+                    // The card held up for reading is not a wall. A click that could not reach a socket goes
+                    // to the card itself: it puts the preview down, and with it whatever pick was standing.
+                    ClearSelection();
+                    ClearBrowse();
+                    inspected = null;
+                    presenter.ClearDetails();
+                }
+            }
+        }
+
+        /// <summary>
+        /// True while the player is half-way through placing something: a hand card armed for deployment, or a
+        /// unit picked up to attack, retreat or block. Both gestures are the same contract - the next click
+        /// chooses where, and everything drawn over the board is in the way until it does.
+        /// </summary>
+        bool Placing => deployCard != null || selected != null;
+
+        /// <summary>
+        /// Tells the hand whether it is in the way this frame. Written every frame rather than raised on
+        /// enter and exit, because the gesture can end without anybody calling back: a unit dies, the phase
+        /// rolls over, the match ends. The hand reads this as "drop the fan clear of the board".
+        /// </summary>
+        void PublishPointerDisposition()
+        {
+            if (hand != null)
+            {
+                hand.PointerDeferred = Placing;
+            }
+        }
+
+        /// <summary>
+        /// Whether a mouse-down belongs to the board rather than to something drawn over it.
+        /// <para>
+        /// The UI is offered the pointer first, and that is the right default: the hand fan lies inside the
+        /// tabletop's footprint, the rail sits over the player's own Bench rank, and the preview card stands
+        /// in front of the lens. None of them is an <em>offer</em> while the player is aiming, though - the
+        /// sockets they are being asked to tap are precisely the ones those three cover - so a click the
+        /// current gesture can use is taken back from them. A button that still does something keeps its
+        /// click: ending a turn is not something to lose to a socket behind the button.
+        /// </para>
+        /// </summary>
+        bool ClickBelongsToBoard()
+        {
+            Vector2 pointer = Input.mousePosition;
+
+            if (coordinator != null && coordinator.IsPointerOverOverlay(pointer))
+            {
+                return false;
             }
 
-            if (Input.GetMouseButtonDown(0) && !IsHandBusy()
-                && !presenter.IsPointerOverInspect(Input.mousePosition))
+            BattlefieldHud controls = hud != null ? hud : BattlefieldHud.Find();
+
+            // A button that still does something always wins. Ending a turn is not something to lose to a
+            // socket that happens to be behind the button.
+            if (controls != null && controls.IsPointerOverControls(pointer, true))
             {
-                Click();
+                return false;
             }
+
+            if (presenter == null)
+            {
+                return false;
+            }
+
+            // Everything below this point is drawn over the table without being an offer: the fan lies inside
+            // the tabletop's footprint, the rail's dimmed buttons hang over the player's Bench rank, and the
+            // preview card stands in front of the lens. A click that lands on none of them is simply a click
+            // on the board, which is the ordinary case and has to stay free.
+            bool overInertUi = (controls != null && controls.IsPointerOverControls(pointer))
+                || (hand != null && hand.IsPointerOverHand())
+                || presenter.IsPointerOverInspect(pointer);
+
+            if (!overInertUi)
+            {
+                return true;
+            }
+
+            // Over one of them, the board only takes the click if the gesture in flight can use what is under
+            // it - and then it takes it back, because a lit socket the player cannot reach through a card is
+            // a socket the player cannot use at all.
+            return BoardCanActAtPointer(pointer);
+        }
+
+        /// <summary>
+        /// Whether the current gesture has something to do at <paramref name="pointer"/>. This is the same
+        /// judgement the click itself makes a moment later, which is the point: a pointer the board claims
+        /// and then finds nothing to do with would have stolen the click from the hand for no reason.
+        /// </summary>
+        bool BoardCanActAtPointer(Vector2 pointer)
+        {
+            if (presenter == null || coordinator == null)
+            {
+                return false;
+            }
+
+            BoardHit hit = presenter.FindHitAt(Camera.main, pointer);
+            if (hit == null)
+            {
+                return false;
+            }
+
+            if (deployCard != null)
+            {
+                return IsDeploySocket(hit);
+            }
+
+            if (selected == null)
+            {
+                return false;
+            }
+
+            switch (mode)
+            {
+                case PickMode.Attack:
+                    // The Core is the one target that is not a card, so it is asked about separately - the
+                    // same way TryCommitAttack asks it.
+                    if (hit.Kind == BoardHitKind.OpponentCore)
+                    {
+                        return coordinator.CanPlayerAttackCore(selected);
+                    }
+                    return hit.Card != null && (targets.Contains(hit.Card) || retreats.Contains(hit.Card));
+
+                case PickMode.Retreat:
+                    return hit.Card != null && targets.Contains(hit.Card);
+
+                case PickMode.Block:
+                    return hit.Card != null && targets.Contains(hit.Card);
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Whether an armed card could actually be deployed onto this hit. Asked without the player having
+        /// clicked yet, so it must not paint anything - it re-derives legality from the coordinator rather
+        /// than trusting the glow, which is the rule the whole click layer is built on.
+        /// </summary>
+        bool IsDeploySocket(BoardHit hit)
+        {
+            if (deployCard == null || hit == null)
+            {
+                return false;
+            }
+
+            if (hit.Kind != BoardHitKind.Socket && hit.Kind != BoardHitKind.Protocol)
+            {
+                return false;
+            }
+
+            if (hit.Owner != PlayerIndex.Player || hit.Card != null)
+            {
+                return false;
+            }
+
+            var slot = new BoardSlot(hit.SlotType, hit.SlotIndex, hit.NodeIndex);
+            return coordinator.CanDeployTo(deployCard, slot);
         }
 
         /// <summary>
@@ -323,14 +520,6 @@ namespace Overlink.Match
             hud.SetRail(BattlefieldHud.RailKey.PileNext, browsing);
         }
 
-        bool IsHandBusy()
-        {
-            // The field first: Find() is a FindObjectsOfType and this runs on every frame a card is held.
-            BattlefieldHud controls = hud != null ? hud : BattlefieldHud.Find();
-            return (controls != null && controls.IsPointerOverControls(Input.mousePosition))
-                || (hand != null && hand.IsPointerOverHand());
-        }
-
         /// <summary>
         /// Releases a picked-up unit the moment it stops being able to do what it was picked up for. A unit
         /// that exhausted itself, died, or was promoted off its Active socket all end up here, and the
@@ -353,6 +542,30 @@ namespace Overlink.Match
             }
         }
 
+        /// <summary>
+        /// Releases an armed card the moment the half-turn that offered it is gone. Without this an arm taken
+        /// in Main would survive into Combat or into the opponent's turn, and every click after it would be
+        /// spent on a play the engine is guaranteed to refuse - with the sockets still glowing at the player.
+        /// </summary>
+        void DropStaleDeploy()
+        {
+            if (deployCard == null)
+            {
+                return;
+            }
+
+            MatchState state = coordinator.GetMatchState();
+            bool stillOffered = state != null
+                && !state.IsMatchOver()
+                && state.CurrentPhase == TurnPhase.Main
+                && state.ActivePlayer == PlayerIndex.Player;
+
+            if (!stillOffered)
+            {
+                ClearDeployMode();
+            }
+        }
+
         // ---- Hover ---------------------------------------------------------------------
 
         /// <summary>
@@ -362,7 +575,9 @@ namespace Overlink.Match
         /// </summary>
         void Hover()
         {
-            if (IsHandBusy())
+            // The sheen follows the click exactly: a tile the board would not be given a click over is not a
+            // tile to light up either, or the pointer would advertise a move the button cannot make.
+            if (!ClickBelongsToBoard())
             {
                 presenter.SetHover(null);
                 return;
@@ -410,34 +625,57 @@ namespace Overlink.Match
         {
             if (hit == null)
             {
-                // Off the table. Cancel the selection and the reader, but leave the opponent's block window
-                // alone: a player who missed the board by a pixel has not decided to give up their blocks.
+                // Off the table. Cancel the selection, the arm and the reader, but leave the opponent's block
+                // window alone: a player who missed the board by a pixel has not decided to give up their
+                // blocks. An armed card counts as cancelled too - the player has just dismissed the whole
+                // gesture, and staying armed would make the next stray click a deployment.
                 ClearSelection();
                 ClearBrowse();
+                ClearDeployMode();
                 inspected = null;
                 presenter.ClearDetails();
                 return;
             }
+
+            BoardClicked?.Invoke(hit);
 
             // Two-click deploy takes priority: a card was tapped in the hand and the player is now
             // choosing which socket to deploy it to. A click on a free, player-owned socket deploys;
             // anything else cancels the deploy and returns to ordinary clicks.
             if (deployCard != null)
             {
-                if (hit != null && (hit.Kind == BoardHitKind.Socket || hit.Kind == BoardHitKind.Protocol)
-                    && hit.Owner == PlayerIndex.Player && hit.Card == null)
+                // Any own, empty socket is *tried*, not just the ones IsDeploySocket accepts: the engine's
+                // refusal is what tells the player "not enough NP" or "that socket cannot host a Relay", and
+                // swallowing the click because the answer is no would leave them guessing why the glow and
+                // the click disagree.
+                bool ownEmptySocket = (hit.Kind == BoardHitKind.Socket || hit.Kind == BoardHitKind.Protocol)
+                    && hit.Owner == PlayerIndex.Player && hit.Card == null;
+
+                if (ownEmptySocket)
                 {
                     var slot = new BoardSlot(hit.SlotType, hit.SlotIndex, hit.NodeIndex);
+                    if (deployGate != null && !deployGate(deployCard, slot))
+                    {
+                        // The gate has explained itself. Stay armed so another socket can still be tried.
+                        return;
+                    }
+
                     if (coordinator.TryPlayFromUISlot(deployCard, slot))
                     {
                         ClearDeployMode();
+                        inspected = null;
+                        presenter.ClearDetails();
                         return;
                     }
-                    // The engine rejected the play (cost, phase, etc.) - keep deploy mode active so the
-                    // player can try another socket without re-selecting the card.
+
+                    // The engine rejected the play - keep deploy mode active so the player can try another
+                    // socket without re-selecting the card.
                     return;
                 }
+
                 ClearDeployMode();
+                inspected = null;
+                presenter.ClearDetails();
                 return;
             }
 
@@ -480,6 +718,29 @@ namespace Overlink.Match
                 return;
             }
 
+            // 2b. The picked-up unit clicked a second time. AttackPickNotice has promised this gesture since
+            //     the notice was written - "Click the same card to use its SKILL" - and it is the only way a
+            //     unit whose whole point is its skill gets to use it with the mouse. No skill means the click
+            //     is read as "put it down", which is also how a player takes back a pick without Escape.
+            if (selected != null && hit.Card == selected)
+            {
+                CardInstance picked = selected;
+                ClearSelection();
+                inspected = null;
+
+                if (coordinator.CanPlayerActivateWith(picked))
+                {
+                    presenter.ClearDetails();
+                    coordinator.TryPlayerActivateWith(picked);
+                }
+                else
+                {
+                    presenter.ShowCard(picked, coordinator.GetMatchState(), hit.Describe());
+                    inspected = picked;
+                }
+                return;
+            }
+
             if (mode != PickMode.None) ClearSelection();
 
             // 3. Picking a unit up.
@@ -518,6 +779,18 @@ namespace Overlink.Match
                 Pick(hit.Card, blockable, PickMode.Block);
                 coordinator.ShowNotice($"{name} is ready to block. Click the attacker it should meet, " +
                     "or Enter to let them swing.");
+                return true;
+            }
+
+            // The gesture the legend on the board has always advertised - "Click a Ready unit, then a red
+            // socket to attack or a blue one to retreat" - and the half of it that was missing: a click on
+            // one of your own Ready Units is what picks it up. Both lists light at once because the player
+            // has not announced which they mean; the colour of the socket they click is the answer.
+            if (hit.Owner == PlayerIndex.Player && coordinator.CanPlayerAttackWith(hit.Card))
+            {
+                Pick(hit.Card, coordinator.TargetsForPlayerAttack(hit.Card), PickMode.Attack,
+                    coordinator.RetreatChoicesForPlayer(hit.Card));
+                coordinator.ShowNotice(AttackPickNotice(name, hit.Card));
                 return true;
             }
 
@@ -576,9 +849,23 @@ namespace Overlink.Match
         /// </summary>
         string AttackPickNotice(string name, CardInstance card)
         {
-            string moves = targets.Count > 0
-                ? $"{name} is selected. Click a red socket, or the opponent's Core, to attack."
-                : $"{name} has nothing to attack. Click the opponent's Core instead.";
+            // The Core clause is offered only when a direct strike is actually available. Saying "click the
+            // opponent's Core" over a Core the rules refuse would be a notice pointing at nothing, and the
+            // Core's own glow is the one place the player would go looking.
+            bool canCore = coordinator.CanPlayerAttackCore(card);
+            string moves;
+            if (targets.Count > 0)
+            {
+                moves = canCore
+                    ? $"{name} is selected. Click a red socket, or the opponent's Core, to attack."
+                    : $"{name} is selected. Click a red socket to attack.";
+            }
+            else
+            {
+                moves = canCore
+                    ? $"{name} has nothing to attack. Click the opponent's Core instead."
+                    : $"{name} has nothing it can attack right now.";
+            }
 
             if (retreats.Count > 0)
             {
@@ -599,6 +886,7 @@ namespace Overlink.Match
 
             if (hit.Kind == BoardHitKind.OpponentCore && coordinator.CanPlayerAttackCore(attacker))
             {
+                if (attackGate != null && !attackGate(attacker, null)) return true;
                 ClearSelection();
                 inspected = null;
                 coordinator.TryPlayerAttackWith(attacker, null);
@@ -623,6 +911,8 @@ namespace Overlink.Match
             {
                 return false;
             }
+
+            if (attackGate != null && !attackGate(attacker, hit.Card)) return true;
 
             CardInstance target = hit.Card;
             ClearSelection();
@@ -861,6 +1151,12 @@ namespace Overlink.Match
 
         // ---- Two-click deploy ------------------------------------------------------------------------
 
+        /// <summary>
+        /// The hand's tap, and the first half of point-and-click deployment: the card is armed here, the
+        /// socket it goes to is chosen by the next board click. Drag deployment is unchanged and still the
+        /// right gesture for aiming at a specific corner of a battlefield; this is the one that works when
+        /// the socket is behind the fan.
+        /// </summary>
         void OnHandCardClicked(CardData cardData)
         {
             // Two-click deploy is a Main-phase, player-turn gesture. Setup and the opponent's turn
@@ -870,12 +1166,45 @@ namespace Overlink.Match
             if (state == null || state.CurrentPhase != TurnPhase.Main
                 || state.ActivePlayer != PlayerIndex.Player) return;
 
-            deployCard = cardData;
+            if (cardData == null) return;
+
+            // Re-arming on a second tap is how a player changes their mind, so the previous arm and the
+            // marks it lit are retired before this one is drawn.
+            ClearDeployMode();
+
+            // An Ability takes no socket, so there is no second question for the tap to answer. Playing it
+            // where the finger already is saves the only click in the flow that could not change anything.
+            // The coordinator still owns the verdict - it is asked, and it says why if the answer is no.
+            if (cardData.Definition.Type == CardType.Ability)
+            {
+                inspected = null;
+                if (presenter != null)
+                {
+                    presenter.ClearDetails();
+                }
+                coordinator.TryPlayFromUISlot(cardData, null);
+                return;
+            }
+
+            // The card being read is the one thing standing between the player and the sockets they have to
+            // tap, and it belongs to a different gesture now.
+            inspected = null;
             if (presenter != null)
             {
-                presenter.ShowDeployTargets(cardData.Definition.Type);
+                presenter.ClearDetails();
             }
-            coordinator.ShowNotice($"Tap a socket to deploy {cardData.title}.");
+
+            int lit = presenter != null ? presenter.ShowDeployTargets(cardData.Definition.Type) : 0;
+            if (lit == 0)
+            {
+                // Nothing lit means the glow would be a lie, so the card is not armed. Say why rather than
+                // letting every following click bounce off an empty gesture.
+                coordinator.ShowNotice($"Nothing on the board can take {cardData.title} right now.");
+                return;
+            }
+
+            deployCard = cardData;
+            coordinator.ShowNotice($"Tap a glowing socket to deploy {cardData.title}  (ESC cancel).");
         }
 
         void ClearDeployMode()

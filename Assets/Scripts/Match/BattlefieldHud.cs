@@ -83,6 +83,16 @@ namespace Overlink.Match
         public Color readerTitleColor = new Color(0.95f, 0.97f, 1f);
         public Color readerFootColor = new Color(0.58f, 0.66f, 0.80f);
 
+        [Tooltip("Where the preview stands while the player is choosing a target, in viewport fractions of " +
+                 "the screen (0,0 bottom-left). The left edge by default, because the four Node plates sit at " +
+                 "the corners and the chosen socket has to stay readable while the card is held up.")]
+        public Vector2 targetingPreviewAnchor = new Vector2(0.06f, 0.5f);
+
+        [Tooltip("The tallest the preview may stand while targeting, as a fraction of screen height. Small " +
+                 "enough to clear a Node plate: it is a reminder of which unit is picked up, not a second reader.")]
+        [Range(0.1f, 0.6f)]
+        public float targetingPreviewHeight = 0.30f;
+
         // The two bands the reader spends under its text blocks. One source of truth, because card mode has to
         // carve them out of the box the real card is posed into: if the presenter guessed, the card would
         // overlap the line under it at some resolution and nobody would see it until a player did.
@@ -366,6 +376,67 @@ namespace Overlink.Match
 
         /// <summary>The floating preview overlay's rectangle, likewise.</summary>
         public RectTransform Reader => reader;
+
+        /// <summary>The local player's status chip, exposed so a tutorial can point at the NP and Core bars.</summary>
+        public RectTransform PlayerChipRect => playerChip;
+
+        /// <summary>The opponent's status chip, likewise.</summary>
+        public RectTransform OpponentChipRect => opponentChip;
+
+        /// <summary>The phase banner, exposed for the same reason.</summary>
+        public RectTransform BannerRect => banner;
+
+        /// <summary>
+        /// Shows or hides the event log. A tutorial replaces it with its own lesson text, so the log's
+        /// running commentary would otherwise compete with the instruction the player has to read.
+        /// </summary>
+        public void SetLogVisible(bool visible)
+        {
+            if (panel != null && panel.gameObject.activeSelf != visible)
+            {
+                panel.gameObject.SetActive(visible);
+            }
+        }
+
+        /// <summary>Shows or hides the controls legend. The tutorial supplies its own instruction line.</summary>
+        public void SetHintVisible(bool visible)
+        {
+            if (hint != null && hint.gameObject.activeSelf != visible)
+            {
+                hint.gameObject.SetActive(visible);
+            }
+        }
+
+        /// <summary>Shows or hides the Node ownership list. The tutorial's Node lesson replaces it.</summary>
+        public void SetNodeListVisible(bool visible)
+        {
+            if (nodeList != null && nodeList.gameObject.activeSelf != visible)
+            {
+                nodeList.gameObject.SetActive(visible);
+            }
+        }
+
+        /// <summary>
+        /// Shows or hides the card reader's placement line and close hint. A tutorial card page holds the
+        /// face up to read it; the "drag rotate / wheel zoom / esc close" line belongs to a live table and
+        /// would otherwise print across the hand for the whole lesson.
+        /// </summary>
+        public void SetReaderChromeVisible(bool visible)
+        {
+            if (readerFoot != null && readerFoot.gameObject.activeSelf != visible)
+            {
+                readerFoot.gameObject.SetActive(visible);
+            }
+
+            if (readerCard != null)
+            {
+                Transform hint = readerCard.Find("ReaderHint");
+                if (hint != null && hint.gameObject.activeSelf != visible)
+                {
+                    hint.gameObject.SetActive(visible);
+                }
+            }
+        }
 
         /// <summary>
         /// True once the log slab and its body are resolved. These read the serialized references, so a
@@ -991,14 +1062,22 @@ namespace Overlink.Match
         /// <c>GraphicRaycaster</c> and nothing on it is a button, so none of it swallows a mouse-down aimed at
         /// the board.
         /// </para>
+        /// <para>
+        /// <paramref name="liveOnly"/> is the other half of that contract, for the click layer rather than the
+        /// drag: once the player is aiming at a socket (a card armed to deploy, a unit picked up to hit
+        /// something) a button that is only there to be read is not an offer, and the socket behind it is. The
+        /// default keeps the drag rule exactly as it was - a dimmed button still occupies the space a drag
+        /// would otherwise start from.
+        /// </para>
         /// </summary>
-        public bool IsPointerOverControls(Vector2 screenPosition)
+        public bool IsPointerOverControls(Vector2 screenPosition, bool liveOnly = false)
         {
             Button[] buttons = railButtons;
             for (int i = 0; i < buttons.Length; i++)
             {
                 Button button = buttons[i];
                 if (button == null || !button.gameObject.activeInHierarchy) continue;
+                if (liveOnly && !button.interactable) continue;
                 if (RectTransformUtility.RectangleContainsScreenPoint(
                         button.GetComponent<RectTransform>(), screenPosition))
                 {
@@ -2416,10 +2495,17 @@ namespace Overlink.Match
             }
 
             screenCenter = mid;
+
+            // Aiming rather than reading: the card leaves the middle of the board, shrinks to a fraction of
+            // the reader, and moves to the edge it was configured to. Both halves matter - a card still 650
+            // pixels tall at the left edge would cover the bottom-left Node plate, which is exactly the thing
+            // the player is being asked to click.
             if (targetingPreview)
             {
-                screenHeightPixels = Mathf.Min(screenHeightPixels * 0.55f, Screen.height * 0.34f);
-                screenCenter = new Vector2(Screen.width * 0.12f, Screen.height * 0.5f);
+                screenHeightPixels = Mathf.Min(screenHeightPixels * 0.55f,
+                    Mathf.Max(0f, targetingPreviewHeight) * Screen.height);
+                screenCenter = new Vector2(Screen.width * targetingPreviewAnchor.x,
+                    Screen.height * targetingPreviewAnchor.y);
             }
             return true;
         }
