@@ -15,9 +15,9 @@ public sealed class SandboxProvisioningTests
     {
         var module = new ProgressionModule(
             Microsoft.Extensions.Logging.Abstractions.NullLogger<ProgressionModule>.Instance);
-        var version = module.CheckClientVersion("2026.12.1");
+        var version = module.CheckClientVersion("2026.12.2");
         Assert.That(version.Supported, Is.True);
-        Assert.That(version.MinimumVersion, Is.EqualTo("2026.12.1"));
+        Assert.That(version.MinimumVersion, Is.EqualTo("2026.12.2"));
     }
 
     [Test]

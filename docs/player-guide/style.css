@@ -1,0 +1,309 @@
+/* Overlink player guidebook — print stylesheet.
+   Palette and typography follow docs/ART-DIRECTION.md. */
+
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('../../Assets/UI/Fonts/ChakraPetch-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('../../Assets/UI/Fonts/ChakraPetch-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+:root {
+  --void: #090B10;
+  --matte: #0E1116;
+  --matte-2: #161B22;
+  --panel: #F4F6F9;
+  --panel-line: #D8DEE8;
+  --ink: #10151D;
+  --ink-soft: #46505F;
+  --signal: #6FE3D0;
+  --primary: #2E7AD4;
+  --accent: #7AB4F8;
+  --enemy: #F25B67;
+  --warm: #E8A33D;
+  --fpb: #2F3E5C;
+  --fpb-accent: #8FB8E8;
+  --danger: #C84A44;
+}
+
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm 16mm;
+}
+@page :first {
+  margin: 0;
+}
+
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+body {
+  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-size: 10.2pt;
+  line-height: 1.55;
+  color: var(--ink);
+  background: #FFFFFF;
+  margin: 0;
+}
+
+/* ---------- Cover ---------- */
+.cover {
+  page-break-after: always;
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box;
+  padding: 30mm 22mm;
+  background:
+    radial-gradient(circle at 78% 12%, rgba(111,227,208,.18), transparent 45%),
+    radial-gradient(circle at 12% 88%, rgba(46,122,212,.20), transparent 48%),
+    linear-gradient(160deg, #0B0F16 0%, #090B10 55%, #05070B 100%);
+  color: #EAF2F5;
+  position: relative;
+  overflow: hidden;
+}
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(111,227,208,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(111,227,208,.055) 1px, transparent 1px);
+  background-size: 18mm 18mm;
+  mask-image: radial-gradient(circle at 50% 40%, #000 30%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at 50% 40%, #000 30%, transparent 78%);
+}
+.cover > * { position: relative; z-index: 1; }
+.cover-logo { width: 62mm; margin-top: 4mm; }
+.cover-kicker {
+  margin-top: 58mm;
+  font-size: 10pt;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+.cover h1 {
+  font-size: 40pt;
+  line-height: .98;
+  margin: 5mm 0 0;
+  letter-spacing: .015em;
+  text-transform: uppercase;
+  color: #EAF2F5;
+}
+.cover h1 span { display: block; color: var(--signal); }
+.cover-sub {
+  margin-top: 7mm;
+  font-size: 12.5pt;
+  color: #A9B6C4;
+  max-width: 118mm;
+}
+.cover-rule {
+  height: 1px;
+  background: linear-gradient(90deg, var(--signal), rgba(111,227,208,0));
+  margin: 10mm 0 6mm;
+}
+.cover-meta {
+  display: flex;
+  gap: 14mm;
+  font-size: 9pt;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #7F8B99;
+}
+.cover-meta b { display: block; color: #EAF2F5; letter-spacing: .04em; font-size: 11pt; margin-top: 1.5mm; }
+.cover-foot {
+  position: absolute;
+  left: 22mm; right: 22mm; bottom: 18mm;
+  font-size: 8pt;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #5E6A78;
+  border-top: 1px solid rgba(111,227,208,.22);
+  padding-top: 5mm;
+}
+
+/* ---------- Headings ---------- */
+h1 {
+  page-break-before: auto;
+  page-break-after: avoid;
+  font-size: 20pt;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--void);
+  margin: 9mm 0 3.5mm;
+  padding-bottom: 2.5mm;
+  border-bottom: 2px solid var(--primary);
+}
+h1:first-of-type { margin-top: 0; }
+h1 .num {
+  display: inline-block;
+  color: var(--signal);
+  background: var(--void);
+  padding: 0 3mm;
+  margin-right: 4mm;
+  border-radius: 1mm;
+}
+h2 {
+  font-size: 13pt;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--primary);
+  margin: 6mm 0 2.5mm;
+  page-break-after: avoid;
+}
+h3 {
+  font-size: 11pt;
+  letter-spacing: .03em;
+  color: var(--ink);
+  margin: 6mm 0 2mm;
+  page-break-after: avoid;
+}
+h1.nobreak { page-break-before: auto; }
+
+p { margin: 0 0 3mm; }
+strong { color: var(--void); }
+em { color: var(--ink-soft); }
+
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1.6mm; }
+
+a { color: var(--primary); text-decoration: none; }
+
+/* ---------- Tables ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2mm 0 3.5mm;
+  font-size: 9pt;
+  page-break-inside: auto;
+}
+th {
+  text-align: left;
+  background: var(--void);
+  color: var(--signal);
+  font-size: 8pt;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 2mm 2.5mm;
+}
+td {
+  padding: 1.8mm 2.5mm;
+  border-bottom: 1px solid var(--panel-line);
+  vertical-align: top;
+}
+tr:nth-child(even) td { background: #F7F9FC; }
+
+/* ---------- Callouts ---------- */
+.panel {
+  background: var(--panel);
+  border-left: 3px solid var(--primary);
+  padding: 3mm 4mm;
+  margin: 3mm 0 5mm;
+  page-break-inside: avoid;
+}
+.panel.signal { border-left-color: var(--signal); }
+.panel.warn { border-left-color: var(--warm); background: #FDF6EA; }
+.panel.danger { border-left-color: var(--danger); background: #FCF0EF; }
+.panel .label {
+  display: block;
+  font-size: 7.5pt;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 1mm;
+}
+
+/* ---------- Figures ---------- */
+figure {
+  margin: 3mm 0 4mm;
+  page-break-inside: avoid;
+  text-align: center;
+}
+figure img {
+  width: 100%;
+  border: 1px solid var(--panel-line);
+  border-radius: 1.5mm;
+}
+figcaption {
+  font-size: 8pt;
+  color: var(--ink-soft);
+  margin-top: 2mm;
+  letter-spacing: .04em;
+}
+figcaption b { color: var(--primary); }
+
+.diagram { width: 100%; margin: 3mm 0 5mm; }
+.diagram svg { width: 100%; height: auto; display: block; }
+
+/* ---------- TOC ---------- */
+.toc { page-break-after: always; }
+.toc h1 { font-size: 20pt; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6mm; }
+.toc ol { list-style: none; padding: 0; counter-reset: toc; }
+.toc li {
+  counter-increment: toc;
+  border-bottom: 1px dotted var(--panel-line);
+  padding: 2.4mm 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.2pt;
+}
+.toc li::before {
+  content: counter(toc, decimal-leading-zero);
+  color: var(--signal);
+  background: var(--void);
+  border-radius: 1mm;
+  padding: 0 2mm;
+  margin-right: 4mm;
+  font-size: 8.5pt;
+}
+.toc li span:first-of-type { flex: 1; }
+
+/* ---------- Card catalogue ---------- */
+.card-table { font-size: 8.4pt; }
+.card-table th { font-size: 7.2pt; }
+.card-table td { padding: 1.5mm 2mm; }
+.card-table .cost { text-align: center; font-weight: 700; color: var(--primary); }
+.card-table .stats { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card-table .name { font-weight: 700; color: var(--void); }
+.card-table .kw { color: var(--fpb); font-size: 7.4pt; }
+.card-table .id { color: var(--ink-soft); font-size: 7.6pt; font-style: italic; }
+
+.faction-head {
+  font-size: 12pt;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin: 7mm 0 2mm;
+  padding-bottom: 1.5mm;
+  border-bottom: 2px solid var(--panel-line);
+  page-break-after: avoid;
+}
+.faction-head.fsti { border-bottom-color: var(--signal); color: #1C7E70; }
+.faction-head.frti { border-bottom-color: var(--warm); color: #9A6414; }
+.faction-head.fpb  { border-bottom-color: var(--fpb-accent); color: var(--fpb); }
+
+.rarity-legend { display: flex; gap: 5mm; font-size: 8pt; margin-bottom: 4mm; }
+.rarity-legend span { padding: .8mm 2.4mm; border-radius: 1mm; color: #fff; letter-spacing: .08em; text-transform: uppercase; font-size: 7pt; }
+.r-common { background: #5E6A78; }
+.r-rare { background: #2E7AD4; }
+.r-epic { background: #7A4FD4; }
+.r-legendary { background: #C8853D; }
+
+/* ---------- Misc ---------- */
+.small { font-size: 8.5pt; color: var(--ink-soft); }
+.page-break { page-break-before: always; }
+.avoid-break { page-break-inside: avoid; }
+.kw-chip {
+  display: inline-block;
+  background: var(--void);
+  color: var(--signal);
+  font-size: 7.5pt;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: .6mm 2mm;
+  border-radius: 1mm;
+  margin-right: 1.5mm;
+}

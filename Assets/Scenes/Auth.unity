@@ -6733,7 +6733,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "OVERLINK / AUTH  \u2022  v2026.12.1"
+  m_text: "OVERLINK / AUTH  \u2022  v2026.12.2"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 3a7f1e2d4c5b6a998877665544332211, type: 2}
   m_sharedMaterial: {fileID: 9075866700831747235, guid: 3a7f1e2d4c5b6a998877665544332211, type: 2}

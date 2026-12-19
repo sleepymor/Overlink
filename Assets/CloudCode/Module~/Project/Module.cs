@@ -50,7 +50,7 @@ public sealed class ProgressionModule
     [CloudCodeFunction("CheckClientVersion")]
     public ClientVersionResponse CheckClientVersion(string clientVersion)
     {
-        const string minimum = "2026.12.1";
+        const string minimum = "2026.12.2";
         bool supported = ClientVersionPolicy.IsSupported(clientVersion, minimum);
         return new ClientVersionResponse
         {
